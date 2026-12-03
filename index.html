@@ -771,7 +771,7 @@ footer{padding:44px 0 56px}
                sends the PDF to POST {bloodApi}/analyze.
    ========================================================= */
 const CONFIG = {
-  gatewayApi: "",
+  gatewayApi: "https://askulkarniii-llm-cost-gateway.hf.space",
   bloodApi: "https://askulkarniii-blood-report-api.hf.space",
   linkedin: "https://www.linkedin.com/in/anjali-kulkarni11/"   // e.g. "https://www.linkedin.com/in/your-handle"
 };
@@ -919,16 +919,29 @@ async function gwSend(){
     traceItem(tr,"info",`POST ${CONFIG.gatewayApi}/chat`, "live gateway: routing runs on the server, chaos switches don't apply");
     try {
       const r = await fetch(CONFIG.gatewayApi.replace(/\/$/,"") + "/chat", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({prompt})});
-      const j = await r.json();
-      if (!r.ok) throw new Error(j.detail || r.status);
-      (j.failed_attempts||[]).forEach(f => traceItem(tr,"bad","fallback", f));
-      traceItem(tr,"ok",`${j.tier} → ${j.model}`, `${j.input_tokens} in / ${j.output_tokens} out tokens`, j.latency_ms+" ms");
+      const j = await r.json().catch(() => ({}));
+      if (r.status === 429) {
+        traceItem(tr,"bad","budget check failed (live)", j.detail || "daily budget reached");
+        ans.textContent = "429 · " + (j.detail || "The gateway's daily budget is used up. Try again tomorrow.");
+        pills.innerHTML = `<span class="pill r">429 budget</span><span class="pill g">live</span>`;
+        return;
+      }
+      if (r.status === 503) {
+        const fails = String(j.detail || "").match(/'([^']+?: [^']+?)'/g) || [];
+        fails.forEach(f => traceItem(tr,"bad","provider failed (live)", f.replace(/'/g,"")));
+        ans.textContent = "503 · Every model in this tier failed, so the gateway returned an error instead of a wrong answer.";
+        pills.innerHTML = `<span class="pill r">503</span><span class="pill g">live</span>`;
+        return;
+      }
+      if (!r.ok) throw new Error(j.detail || ("HTTP " + r.status));
+      (j.failed_attempts||[]).forEach(f => traceItem(tr,"bad","fallback (live)", f));
+      traceItem(tr,"ok",`${j.cached ? "cache HIT" : j.tier + " → " + j.model} (live)`, j.cached ? "served from the gateway's Redis cache" : `${j.input_tokens} in / ${j.output_tokens} out tokens`, j.latency_ms+" ms");
       ans.textContent = j.answer;
-      pills.innerHTML = `<span class="pill g">live</span><span class="pill">${j.tier}</span><span class="pill">${j.model}</span><span class="pill">$${fmt$(j.cost_usd)}</span><span class="pill">${j.latency_ms} ms</span>${j.cached?'<span class="pill g">cached</span>':""}`;
+      pills.innerHTML = `<span class="pill g">live</span><span class="pill">${j.tier}</span><span class="pill">${j.model}</span><span class="pill">$${fmt$(j.cost_usd)}</span><span class="pill">${j.latency_ms} ms</span>${(j.failed_attempts||[]).length?`<span class="pill r">${j.failed_attempts.length} fallback</span>`:""}${j.cached?'<span class="pill g">cached</span>':""}`;
       gw.spent += j.cost_usd; $("#gw-spent").textContent = "$"+fmt$(gw.spent);
       gwLog({tier:j.tier, model:j.model, cost:j.cost_usd, ms:j.latency_ms, fb:(j.failed_attempts||[]).length, cached:j.cached});
     } catch(e) {
-      traceItem(tr,"bad","backend unreachable", String(e.message||e)+". Free Spaces sleep when idle; try again in ~30 s");
+      traceItem(tr,"bad","gateway unreachable", String(e.message||e) + ". The free server sleeps when idle; try again in about 30 s");
       ans.textContent = "The live gateway didn't respond. It may be waking up; try again in about 30 seconds.";
     }
     return;
