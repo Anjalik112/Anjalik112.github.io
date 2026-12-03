@@ -537,8 +537,8 @@ footer{padding:44px 0 56px}
       <div class="proj-top">
         <div class="proj-left">
           <div class="ptitle"><span class="num">02</span><h3>MCP agent + RAG server</h3><span class="badge live"><span class="dot"></span>Live</span></div>
-          <p class="pitch">Ask the live agent anything and watch it pick an MCP server: my RAG server for the company handbook, DuckDuckGo for live web facts, or Airbnb for stays. Every tool call, its arguments and its result are shown.</p>
-          <p class="stack">question → agent (OpenAI Agents SDK, Groq) → picks docs-rag · DuckDuckGo · Airbnb MCP tools over stdio → grounded answer with sources. Plus an in-browser view of how the RAG server chunks and ranks a document.</p>
+          <p class="pitch">Ask the live agent anything and watch it pick an MCP server: my RAG server for the company handbook, DuckDuckGo for live web facts, or a weather server for forecasts. Every tool call, its arguments and its result are shown.</p>
+          <p class="stack">question → agent (OpenAI Agents SDK, Groq) → picks docs-rag · DuckDuckGo · weather MCP tools over stdio → grounded answer with sources. Plus an in-browser view of how the RAG server chunks and ranks a document.</p>
           <div class="plinks"><a class="tlink" href="#lab-mcp">Open lab <span>→</span></a><a class="tlink muted" href="https://github.com/Anjalik112/mcp-browser-agent" target="_blank" rel="noopener">GitHub ↗</a></div>
         </div>
         <div class="proj-right">
@@ -553,8 +553,8 @@ footer{padding:44px 0 56px}
         <div class="incident"><div class="claim-label">A decision worth asking me about</div><p class="broke"><b>Re-ingesting a folder must not duplicate chunks.</b> Each chunk's ID is a hash of its file name, position and opening text, and chunks are written with upsert, so running ingest again overwrites instead of appending. A unit test checks this.</p></div>
         <div class="panel" style="margin-bottom:14px">
           <h4>Live agent · three MCP servers</h4>
-          <p class="src" style="margin:0 0 10px">Runs on my server: an OpenAI Agents SDK agent on Groq, connected over stdio to <span class="mono">docs-rag</span> (my RAG server, with the company handbook from <span class="mono">sample_docs/</span>), <span class="mono">duckduckgo-mcp-server</span> and <span class="mono">@openbnb/mcp-server-airbnb</span>. The Airbnb server respects Airbnb's robots.txt, which blocks automated search pages, so expect it to decline searches.</p>
-          <div class="row"><input type="text" id="ag-q" placeholder="Ask about the handbook, the web, or a place to stay" style="flex:1"><button class="btn small primary" id="ag-run">Ask agent</button></div>
+          <p class="src" style="margin:0 0 10px">Runs on my server: an OpenAI Agents SDK agent on Groq, connected over stdio to <span class="mono">docs-rag</span> (my RAG server, with the company handbook from <span class="mono">sample_docs/</span>), <span class="mono">duckduckgo-mcp-server</span> and <span class="mono">mcp-weather-server</span> (Open-Meteo). Ask something that needs more than one, and it calls several.</p>
+          <div class="row"><input type="text" id="ag-q" placeholder="Ask about the handbook, the web, or the weather" style="flex:1"><button class="btn small primary" id="ag-run">Ask agent</button></div>
           <div class="chips" id="ag-chips"></div>
           <div class="grid2 mt">
             <div><div class="panel"><h4>MCP tool calls</h4><div id="ag-steps"><p class="src">The tools the agent chooses appear here.</p></div></div></div>
@@ -1153,8 +1153,8 @@ function mcpRun(){
   mcpRechunk();
 })();
 
-/* live MCP agent: docs-rag, DuckDuckGo and Airbnb MCP servers on my Space */
-const AG_SERVER_PILL = {"docs-rag":"g","duckduckgo":"","airbnb":"a"};
+/* live MCP agent: docs-rag, DuckDuckGo and weather MCP servers on my Space */
+const AG_SERVER_PILL = {"docs-rag":"g","duckduckgo":"","weather":"a"};
 function agStep(st, i){
   const args = esc(JSON.stringify(st.arguments||{}));
   const bad = st.error || st.is_error;
@@ -1193,7 +1193,7 @@ async function agRun(){
   } finally { agBusy = false; $("#ag-run").disabled = false; }
 }
 (function agInit(){
-  const qs = ["How many days of annual leave do employees get?","What is the latest stable Python release?","Find an Airbnb in Goa for 2 adults from 2027-01-20 to 2027-01-23","Who handles laptop repairs?"];
+  const qs = ["How many days of annual leave do employees get?","What is the latest stable Python release?","What's the weather in Goa right now?","How many leave days do I get, and what's the forecast for Manali next weekend?"];
   $("#ag-chips").innerHTML = qs.map(q=>`<button class="chip">${esc(q)}</button>`).join("");
   $$("#ag-chips .chip").forEach(c => c.addEventListener("click", () => { $("#ag-q").value = c.textContent; agRun(); }));
   $("#ag-run").addEventListener("click", agRun);
