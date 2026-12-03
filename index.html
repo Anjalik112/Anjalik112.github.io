@@ -151,6 +151,17 @@ pre.json .k{color:#f0a774} pre.json .s{color:#a8d5a2} pre.json .n{color:#93c5e8}
 .stagebar div.done b{color:var(--ok)}
 .stagebar div.skip{background:var(--warn-soft);border-color:#ecd9a6}
 @media(max-width:760px){.stagebar{grid-template-columns:1fr 1fr}}
+/* live NER highlights */
+.hl{font-size:14px;line-height:2.1;color:var(--ink)}
+.hl mark{background:transparent;color:inherit;border:1px solid;border-radius:4px;padding:1px 4px}
+.hl mark sup{font:9.5px var(--mono);margin-left:4px;opacity:.8;text-transform:uppercase}
+.hl mark.ADR{background:rgba(255,140,90,.12);border-color:#ff8c5a}
+.hl mark.Drug{background:rgba(110,168,255,.12);border-color:#6ea8ff}
+.hl mark.Disease{background:rgba(95,211,141,.12);border-color:#5fd38d}
+.hl mark.Symptom{background:rgba(190,140,255,.12);border-color:#be8cff}
+.hl mark.other{border-style:dashed;border-color:var(--muted);opacity:.7}
+.ent-key{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;border:1px solid}
+.ent-key.ADR{border-color:#ff8c5a}.ent-key.Drug{border-color:#6ea8ff}.ent-key.Disease{border-color:#5fd38d}.ent-key.Symptom{border-color:#be8cff}
 /* NER tracks */
 .tracks{position:relative;margin:8px 0 4px;overflow-x:auto}
 .tracks .inner{width:1000px}
@@ -639,8 +650,8 @@ footer{padding:44px 0 56px}
       <div class="proj-top">
         <div class="proj-left">
           <div class="ptitle"><span class="num">04</span><h3>Medical entity recognition</h3><span class="badge live"><span class="dot"></span>Live</span></div>
-          <p class="pitch">Watch the same prediction score F1 0.31 or 0.46 depending only on the grading rule, then map side-effect phrases to SNOMED-CT codes.</p>
-          <p class="stack">Real gold vs predicted spans from CADEC. Strict and relaxed matching, fuzzy linking with the 60-point cutoff.</p>
+          <p class="pitch">Paste a patient's post and watch my LLM pipeline and a biomedical transformer tag side effects, drugs, diseases and symptoms side by side. Then see how the same prediction scores F1 0.31 or 0.46 depending only on the grading rule.</p>
+          <p class="stack">Live: Groq LLM → JSON spans → offset repair, policy filters, conflict resolution (task_2_.py) vs DistilBERT biomedical-ner-all. Plus CADEC strict and relaxed evaluation and SNOMED-CT linking.</p>
           <div class="plinks"><a class="tlink" href="#lab-ner">Open lab <span>→</span></a><a class="tlink muted" href="https://github.com/Anjalik112/Name-Entity-Recognization" target="_blank" rel="noopener">GitHub ↗</a></div>
         </div>
         <div class="proj-right">
@@ -653,7 +664,16 @@ footer{padding:44px 0 56px}
       </div>
       <div class="lab" id="lab-ner">
         <div class="incident"><div class="claim-label">What went wrong</div><p class="broke"><b>The off-the-shelf model scored F1 0.05 on symptoms.</b> It tags many words as symptoms that CADEC labels as side effects. That's the result I'm least happy with, and the next step is fine-tuning on CADEC's own labels instead of mapping a general model's labels across.</p></div>
-        <p class="lab-note"><b>What runs here:</b> the strict and relaxed matching rules from <span class="mono">task_3.py</span> and <span class="mono">task_5.py</span>, applied to the real gold and predicted spans for one CADEC post. The post text isn't public, so spans are drawn by character position. The linker uses <span class="mono">token_set_ratio</span> with the 60-point cutoff from <span class="mono">task_6.py</span>.</p>
+        <div class="panel" style="margin-bottom:14px">
+          <h4>Live · two extractors on your text</h4>
+          <p class="src" style="margin:0 0 10px">Runs on my server: the repo's LLM pipeline (<span class="mono">task_2_.py</span>, unchanged) and <span class="mono">d4data/biomedical-ner-all</span>. The examples are written in the style of CADEC posts; CADEC's own posts can't be published.</p>
+          <textarea id="nl-text" rows="4" style="width:100%"></textarea>
+          <div class="row" style="margin-top:8px"><div class="chips" id="nl-chips" style="flex:1;margin:0"></div><button class="btn small primary" id="nl-run">Extract entities</button></div>
+          <div class="legend"><span><i style="background:rgba(255,140,90,.12);border-color:#ff8c5a"></i>ADR (side effect)</span><span><i style="background:rgba(110,168,255,.12);border-color:#6ea8ff"></i>Drug</span><span><i style="background:rgba(95,211,141,.12);border-color:#5fd38d"></i>Disease</span><span><i style="background:rgba(190,140,255,.12);border-color:#be8cff"></i>Symptom</span><span><i style="border-style:dashed;border-color:var(--muted)"></i>no CADEC label</span></div>
+          <div id="nl-out" class="mt"><p class="src">Pick an example or paste your own text, then click Extract entities.</p></div>
+          <div class="pills" id="nl-pills"></div>
+        </div>
+        <p class="lab-note"><b>Below, the evaluation:</b> the strict and relaxed matching rules from <span class="mono">task_3.py</span> and <span class="mono">task_5.py</span>, applied to the real gold and predicted spans for one CADEC post. The post text isn't public, so spans are drawn by character position. The linker uses <span class="mono">token_set_ratio</span> with the 60-point cutoff from <span class="mono">task_6.py</span>.</p>
         <div class="row" style="justify-content:space-between">
           <div class="seg" id="ner-mode"><button data-m="strict" class="on">Strict: exact span + label</button><button data-m="relaxed">Relaxed: overlap + label</button></div>
           <div class="legend"><span><i style="background:rgba(255,140,90,.12);border-color:#ff8c5a"></i>ADR</span><span><i style="background:rgba(110,168,255,.12);border-color:#6ea8ff"></i>Drug</span><span><i style="background:rgba(190,140,255,.12);border-color:#be8cff"></i>Symptom</span><span><i style="box-shadow:0 0 0 2px var(--accent);border-color:transparent"></i>matched</span><span><i style="border-style:dashed;border-color:var(--muted)"></i>unmatched</span></div>
@@ -784,6 +804,7 @@ const CONFIG = {
   gatewayApi: "https://askulkarniii-llm-cost-gateway.hf.space",
   bloodApi: "https://askulkarniii-blood-report-api.hf.space",
   mcpApi: "https://anjalik11-mcp-agent-api.hf.space",
+  nerApi: "https://anjalik11-medical-ner-api.hf.space",
   linkedin: "https://www.linkedin.com/in/anjali-kulkarni11/"   // e.g. "https://www.linkedin.com/in/your-handle"
 };
 
@@ -1380,6 +1401,68 @@ function nerRender(){
   nerRender();
   const micro = [["ADR",.5238,.2941,.3767,187],["Drug",.5938,.4634,.5205,41],["Disease",.36,.8182,.5,11],["Symptom",.0405,.0682,.0508,44],["All labels",.3644,.3039,.3314,283]];
   $("#ner-micro").innerHTML = micro.map(([l,p,r,f,g]) => `<tr><td>${l==="All labels"?"<b>all labels</b>":l}</td><td class="n">${p.toFixed(2)}</td><td class="n">${r.toFixed(2)}</td><td class="n">${l==="Symptom"?`<span style="color:var(--bad)">${f.toFixed(2)}</span>`:f.toFixed(2)}</td><td class="n">${g}</td></tr>`).join("");
+})();
+
+/* live NER: task_2_ LLM pipeline vs d4data transformer, on my Space */
+const NER_SAMPLES = [
+  "I started Arthrotec 75 for my osteoarthritis two weeks ago. Within days I had terrible stomach cramps and diarrhea, and the knee pain is only slightly better. My doctor switched me to Voltaren gel and the cramps stopped.",
+  "Been on Lipitor 20mg for high cholesterol about 6 months. Now I get aching muscles in my legs and feel tired all the time. Stopped it for a week and the leg pain eased.",
+  "Lyrica helped the burning nerve pain from my diabetes, but it made me dizzy and I gained 8 kg. Also some blurred vision in the mornings."
+];
+function nerMarkup(text, ents){
+  const list = ents.filter(e => e.end > e.start).sort((a,b)=>a.start-b.start || (b.end-b.start)-(a.end-a.start));
+  let html = "", pos = 0;
+  for (const e of list){
+    if (e.start < pos) continue;
+    html += esc(text.slice(pos, e.start));
+    const cls = e.label || "other";
+    const tag = e.label || e.model_label;
+    html += `<mark class="ent ${cls}" title="${esc(e.model_label ? e.model_label + (e.score!=null ? " · " + e.score : "") : e.label)}">${esc(text.slice(e.start, e.end))}<sup>${esc(tag)}</sup></mark>`;
+    pos = e.end;
+  }
+  return html + esc(text.slice(pos));
+}
+function nerCounts(ents){ const c = {ADR:0,Drug:0,Disease:0,Symptom:0}; ents.forEach(e => { if (e.label in c) c[e.label]++; }); return c; }
+let nerBusy = false;
+async function nerLive(){
+  const text = $("#nl-text").value.trim(); if (!text || nerBusy) return;
+  const out = $("#nl-out"), pills = $("#nl-pills");
+  if (!CONFIG.nerApi){ out.innerHTML = `<p class="src">The live model isn't configured.</p>`; return; }
+  nerBusy = true; $("#nl-run").disabled = true;
+  out.innerHTML = `<p class="src">Running both models… The first request after a quiet spell can take up to a minute while the server wakes up.</p>`; pills.innerHTML = "";
+  try {
+    const r = await fetch(CONFIG.nerApi.replace(/\/$/,"") + "/extract", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({text})});
+    const d = await r.json().catch(()=>({}));
+    if (!r.ok){ out.innerHTML = `<p class="src">${esc(d.detail || ("The server answered " + r.status + "."))}</p>`; pills.innerHTML = `<span class="pill r">HTTP ${r.status}</span>`; return; }
+    const L = d.llm || {}, T = d.transformer || {};
+    const Lents = L.entities || [], Tents = T.entities || [];
+    const Tmapped = Tents.filter(e => e.label);
+    // relaxed rule from task_5.py: same label and overlapping span
+    const agree = Lents.filter(a => Tmapped.some(b => b.label === a.label && a.start < b.end && b.start < a.end)).length;
+    const lc = nerCounts(Lents), tc = nerCounts(Tmapped);
+    const rows = ["ADR","Drug","Disease","Symptom"].map(k => `<tr><td><span class="ent-key ${k}"></span>${k}</td><td class="n">${lc[k]}</td><td class="n">${tc[k]}</td></tr>`).join("");
+    out.innerHTML = `
+      <div class="grid2">
+        <div class="panel"><h4>LLM pipeline · task_2_.py ${L.ms!=null?`<span class="src">· ${(L.ms/1000).toFixed(1)} s</span>`:""}</h4>
+          ${L.error ? `<p class="src" style="color:var(--bad)">${esc(L.error)}</p>` : `<div class="hl">${nerMarkup(text, Lents)}</div>`}
+          <p class="src">${esc(L.model||"")} · CADEC's labels, so it can tell a side effect (ADR) from a symptom of the illness.</p></div>
+        <div class="panel"><h4>Transformer · biomedical-ner-all ${T.ms!=null?`<span class="src">· ${(T.ms/1000).toFixed(2)} s</span>`:""}</h4>
+          ${T.error ? `<p class="src" style="color:var(--bad)">${esc(T.error)}</p>` : `<div class="hl">${nerMarkup(text, Tents)}</div>`}
+          <p class="src">Labels mapped to CADEC's: Medication→Drug, Disease_disorder→Disease, Sign_symptom→Symptom. Grey = no CADEC equivalent. It has no side-effect label, so every side effect comes out as a symptom at best.</p></div>
+      </div>
+      <div class="panel mt"><h4>Side by side</h4><div class="scroll"><table class="t"><thead><tr><th>label</th><th class="n">LLM</th><th class="n">transformer</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <p class="src">${agree} of ${Lents.length} LLM entities also found by the transformer with the same label and an overlapping span (the relaxed rule from <span class="mono">task_5.py</span>).</p></div>`;
+    pills.innerHTML = `<span class="pill">${Lents.length} LLM entities</span><span class="pill">${Tmapped.length} transformer entities (+${Tents.length - Tmapped.length} unmapped)</span>`;
+  } catch (e) {
+    out.innerHTML = `<p class="src">Couldn't reach the NER server. It may be waking up; try again in a minute.</p>`;
+    pills.innerHTML = `<span class="pill r">network error</span>`;
+  } finally { nerBusy = false; $("#nl-run").disabled = false; }
+}
+(function nerLiveInit(){
+  $("#nl-text").value = NER_SAMPLES[0];
+  $("#nl-chips").innerHTML = ["Arthrotec post","Lipitor post","Lyrica post"].map((n,i)=>`<button class="chip" data-i="${i}">${n}</button>`).join("");
+  $$("#nl-chips .chip").forEach(c => c.addEventListener("click", () => { $("#nl-text").value = NER_SAMPLES[+c.dataset.i]; nerLive(); }));
+  $("#nl-run").addEventListener("click", nerLive);
 })();
 
 /* fuzzy linking: token_set_ratio (rapidfuzz semantics, Indel ratio) */
