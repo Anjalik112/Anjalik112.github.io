@@ -287,6 +287,136 @@ section.block{border-color:var(--line)}
 a{color:inherit}
 .src a{color:var(--ink2)}
 ::selection{background:rgba(29,233,165,.3)}
+
+/* ---- compact type scale ---- */
+body{font-size:15px;line-height:1.6}
+nav .wrap{height:56px}
+nav .brand{font-size:14px}
+nav .links a{font-size:11.5px}
+nav .status{font-size:11px}
+.eyebrow{font-size:11px}
+.hero{padding-top:72px;padding-bottom:48px}
+.hero h1{font-size:clamp(34px,4.6vw,56px);line-height:1.06;margin:14px 0 20px}
+.hero p.lead{font-size:16px;max-width:640px;margin-bottom:26px}
+.btn{font-size:11.5px;padding:11px 17px}
+.btn.small{font-size:11px;padding:7px 12px}
+.email{font-size:12px}
+.facts{margin-top:44px}
+.facts div{padding:15px 18px}
+.facts b{font-size:23px}
+.facts span{font-size:12px}
+.why{padding:44px 0;gap:40px}
+.why h2{font-size:27px}
+.why p{font-size:14.5px}
+.rules li{font-size:14px}
+section.block{padding:52px 0}
+.shead h2{font-size:30px}
+.shead p{font-size:14.5px}
+.proj-left,.proj-right{padding:22px 24px}
+.ptitle h3{font-size:17.5px}
+.ptitle .num{font-size:12px}
+.badge{font-size:10px;padding:3px 8px}
+.pitch{font-size:15px;margin:10px 0 8px}
+.stack{font-size:11.5px}
+.claim-label{font-size:10.5px}
+.claim{font-size:13.5px}
+.broke{font-size:13px}
+.lab{padding:22px 24px}
+.lab-note{font-size:12.5px}
+textarea,input[type=text],input[type=number]{font-size:13px}
+.chip{font-size:11.5px}
+.switches{font-size:12px}
+.answer{font-size:14px}
+.trace{font-size:12px}
+table.t{font-size:12px}
+.metrics b{font-size:20px}
+.job{padding:24px 0;grid-template-columns:240px 1fr}
+.job h3{font-size:16.5px}
+.job .role{font-size:14.5px}
+.job li{font-size:14.5px}
+.edu b{font-size:15px}
+.edu span{font-size:14px}
+.skills p{font-size:13.5px}
+footer{padding:48px 0 60px}
+footer h2{font-size:30px}
+@media(max-width:760px){.job{grid-template-columns:1fr}}
+
+/* ---- replica layout ---- */
+nav .status{text-transform:uppercase}
+nav .links{align-items:center}
+.navbtn{border:1px solid var(--line);border-radius:7px;padding:8px 14px;color:var(--ink)!important;font-weight:500}
+.navbtn:hover{border-color:var(--accent);color:var(--accent)!important}
+.vitals{margin-top:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);max-width:960px}
+.vhead{font:11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted);padding:12px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:9px}
+.vgrid{display:grid;grid-template-columns:repeat(6,1fr);padding:16px 18px;gap:12px}
+.vgrid span{display:block;font:10.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.vgrid b{font:500 16px var(--mono);color:var(--ink)}
+.vgrid b.g{color:var(--accent)}
+.vgrid b small{font-size:11px;color:var(--muted);margin-left:2px;font-weight:400}
+.vfoot{font:11.5px var(--mono);color:var(--muted);padding:11px 18px;border-top:1px solid var(--line)}
+@media(max-width:760px){.vgrid{grid-template-columns:repeat(3,1fr)}}
+.slabel{font:11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--accent);display:flex;align-items:center;gap:14px}
+.slabel:after{content:"";flex:1;height:1px;background:var(--line)}
+aside .slabel{color:var(--muted)} aside .slabel:after{display:none}
+.stitle{font:600 28px/1.15 var(--sans);letter-spacing:-.025em;margin:14px 0 8px;color:var(--ink)}
+.ssub{color:var(--ink2);font-size:15px;margin:0 0 26px}
+.proj{border-radius:12px;margin-bottom:18px}
+.proj-top{grid-template-columns:1fr 1.15fr}
+.proj-left{padding:26px 28px}
+.proj-right{padding:26px 28px 26px 6px;border-left:0!important}
+.qwrap{border-left:1px solid var(--accent-line);padding-left:22px;height:100%}
+.proj-right .claim{border:0;padding:0}
+.quote{font-size:14.5px;line-height:1.65;color:var(--ink2);margin:8px 0 10px}
+.qsrc{font-size:12px;color:var(--muted)}
+.ptitle h3{font-size:19px;font-weight:600}
+.pitch{font-size:15px;line-height:1.6;color:var(--ink);margin:12px 0 12px}
+.stack{font-size:12px;line-height:1.7;color:var(--muted);margin:0 0 18px}
+.plinks{display:flex;gap:26px;align-items:center;flex-wrap:wrap}
+.tlink{font:500 12px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--accent);background:none;border:0;padding:0;cursor:pointer;text-decoration:none}
+.tlink span{margin-left:6px;display:inline-block;transition:transform .15s}
+.tlink:hover span{transform:translateX(3px)}
+.tlink.muted{color:var(--ink2)} .tlink.muted:hover{color:var(--accent)}
+.tlink.off{color:var(--muted);cursor:default}
+.incident{border:1px solid rgba(245,196,81,.25);background:var(--warn-soft);border-radius:10px;padding:14px 16px;margin-bottom:16px}
+.incident .claim-label{color:var(--warn);margin-bottom:6px}
+.incident .broke{border:0;padding:0;margin:0}
+@media(max-width:860px){.proj-top{grid-template-columns:1fr}.proj-left{padding:22px 20px 16px}.proj-right{padding:0 20px 22px}.qwrap{border-left:0;border-top:1px solid var(--accent-line);padding:16px 0 0}}
+.track-grid{display:grid;grid-template-columns:1.7fr 1fr;gap:56px}
+.tjob{margin-bottom:30px}
+.tj-h{font-size:17px;color:var(--ink)} .tj-h b{font-weight:600} .tj-h span{color:var(--ink2)}
+.tj-d{font:12px var(--mono);color:var(--muted);margin:5px 0 12px}
+.tjob ul{margin:0;padding-left:18px;color:var(--ink2);font-size:14.5px}
+.tjob li{margin-bottom:9px} .tjob li::marker{color:var(--muted)}
+.edu1{margin-top:14px} .edu1 b{display:block;font-weight:500;font-size:15px;color:var(--ink)} .edu1 span{font-size:14px;color:var(--ink2)}
+@media(max-width:860px){.track-grid{grid-template-columns:1fr;gap:20px}}
+footer{padding:44px 0 56px}
+.fgrid{display:grid;grid-template-columns:1fr 1.2fr;gap:30px;align-items:center}
+.fname{font-size:16px;color:var(--ink)}
+.frole{font-size:15px;color:var(--ink2);margin:6px 0 12px}
+.fnote{font:12.5px var(--mono);color:var(--muted)}
+.flinks{display:flex;flex-wrap:wrap;gap:14px 26px}
+.flinks a{font:12.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink2);text-decoration:none}
+.flinks a:hover{color:var(--accent)}
+@media(max-width:760px){.fgrid{grid-template-columns:1fr}}
+@media(max-width:520px){nav .links a:nth-child(2),nav .links a:nth-child(3){display:none} .navbtn{padding:6px 10px}}
+
+/* ---- lab pages ---- */
+#labview{padding:34px 0 70px;min-height:80vh}
+.back{font:12px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink2);text-decoration:none}
+.back span{margin-right:8px} .back:hover{color:var(--accent)}
+.lv-eyebrow{display:flex;align-items:center;gap:12px;margin:46px 0 14px;font:12px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.lv-eyebrow .num{color:var(--accent);letter-spacing:.06em}
+.lv-eyebrow i{width:40px;height:1px;background:var(--muted)}
+#lv-title{font:600 clamp(30px,4vw,42px)/1.1 var(--sans);letter-spacing:-.03em;margin:0 0 16px;color:var(--ink)}
+.lv-pitch{font-size:17px;line-height:1.6;max-width:820px;margin:0 0 14px;color:var(--ink)}
+.lv-stack{font:12.5px/1.7 var(--mono);color:var(--muted);max-width:820px;margin:0 0 26px}
+.lv-proof{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:end;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:20px 22px;margin-bottom:18px}
+.lv-proof .quote{margin-bottom:8px}
+@media(max-width:760px){.lv-proof{grid-template-columns:1fr}}
+#labslot .lab{display:none;border:0;background:none;padding:0}
+#labslot .lab.open{display:block}
+.lv-nav{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-top:40px;padding-top:22px;border-top:1px solid var(--line)}
+.lv-nav a span{margin:0 4px}
 </style>
 </head>
 <body>
@@ -294,16 +424,17 @@ a{color:inherit}
 <nav>
   <div class="wrap">
     <a class="brand" href="#top">anjali.kulkarni</a>
-    <span class="status"><span class="dot"></span>Open to AI / GenAI engineer roles</span>
+    <span class="status"><span class="dot"></span>Open to offers</span>
     <div class="links">
       <a href="#projects">Projects</a>
       <a href="#experience">Experience</a>
       <a href="https://github.com/Anjalik112" target="_blank" rel="noopener">GitHub</a>
-      <a href="#contact">Contact</a>
+      <a class="navbtn" href="resume.pdf" target="_blank" rel="noopener">Résumé</a>
     </div>
   </div>
 </nav>
 
+<main id="home">
 <header class="hero wrap" id="top">
   <div class="eyebrow"><span class="dot"></span>&nbsp; AI Engineer · Mumbai, India</div>
   <h1>I build LLM systems, <em>then I measure them.</em></h1>
@@ -313,11 +444,17 @@ a{color:inherit}
     <a class="btn" href="resume.pdf" target="_blank" rel="noopener">Résumé (PDF)</a>
     <a class="email" href="mailto:anjalik30111@gmail.com">anjalik30111@gmail.com</a>
   </div>
-  <div class="facts">
-    <div><b>2 yrs</b><span>building AI and data software</span></div>
-    <div><b>5</b><span>projects with public code</span></div>
-    <div><b>60 / 60</b><span>gateway eval answers correct</span></div>
-    <div><b>$0</b><span>to run this site</span></div>
+  <div class="vitals">
+    <div class="vhead"><span class="dot"></span>This page, measured live</div>
+    <div class="vgrid">
+      <div><span>TTFB</span><b id="v-ttfb">—</b></div>
+      <div><span>LCP</span><b id="v-lcp">—</b></div>
+      <div><span>DOM ready</span><b id="v-dom">—</b></div>
+      <div><span>FPS</span><b id="v-fps" class="g">—</b></div>
+      <div><span>Heap</span><b id="v-heap">—</b></div>
+      <div><span>Demos run</span><b id="v-runs">0</b></div>
+    </div>
+    <div class="vfoot">static site · github pages · no analytics · no cookies · nothing phoned home</div>
   </div>
 </header>
 
@@ -343,34 +480,29 @@ a{color:inherit}
 
 <section class="block" id="projects">
   <div class="wrap">
-    <div class="shead">
-      <div>
-        <div class="eyebrow">Projects</div>
-        <h2>Things I built, running right now</h2>
-        <p>Each one takes about a minute to try. Start with the gateway.</p>
-      </div>
-    </div>
+    <div class="slabel">Projects</div>
+    <h2 class="stitle">Systems, running right now</h2>
+    <p class="ssub">Each one takes about a minute to understand and longer to break. Start with the first.</p>
 
     <!-- 01 GATEWAY -->
     <article class="proj" id="p-gateway">
       <div class="proj-top">
         <div class="proj-left">
           <div class="ptitle"><span class="num">01</span><h3>Cost-aware LLM gateway</h3><span class="badge live"><span class="dot"></span>Live</span></div>
-          <p class="pitch">Send a prompt and watch the gateway pick the cheapest model that can handle it, fall back when a provider goes down, and answer a repeated prompt from cache for $0.</p>
-          <p class="stack">FastAPI · Redis cache · SQLite cost log · Groq + Gemini · pytest + GitHub Actions · eval harness</p>
-          <div class="pactions">
-            <button class="btn small primary" data-lab="lab-gateway">Open demo →</button>
-            <a class="btn small" href="https://github.com/Anjalik112/llm-cost-gateway" target="_blank" rel="noopener">GitHub</a>
-          </div>
+          <p class="pitch">Send a prompt and watch it go to the cheapest model that can answer it, fall back when a provider goes down, then come back from cache for $0.</p>
+          <p class="stack">Prompt tiering → model routing → provider fallback → Redis cache → daily budget. Real eval numbers, chaos switches.</p>
+          <div class="plinks"><a class="tlink" href="#lab-gateway">Open lab <span>→</span></a><a class="tlink muted" href="https://github.com/Anjalik112/llm-cost-gateway" target="_blank" rel="noopener">GitHub ↗</a></div>
         </div>
         <div class="proj-right">
-          <div class="claim-label">What I built</div>
-          <p class="claim">One API in front of Groq and Gemini. It classifies each prompt as simple, medium or hard, routes it to the cheapest model for that tier, falls back to another provider on failure, caches repeated prompts in Redis for 24 hours, and stops at a daily budget. Every call is logged with tokens, cost and latency.</p>
-          <div class="claim-label">What went wrong</div>
-          <p class="broke"><b>Some calls came back with an empty answer instead of an error.</b> The eval harness now treats an empty answer as a failure and retries up to 3 times with growing waits (15 s, then 30 s), so one flaky call doesn't mark a model wrong.</p>
+          <div class="qwrap">
+            <div class="claim-label">Proves this line on the résumé</div>
+            <p class="quote">“Built a cost-aware LLM gateway in FastAPI that routes each prompt to the cheapest capable model across Groq and Gemini, with provider fallback, Redis response caching, a daily budget cap and per-call token, cost and latency logging; on a 60-call eval, the 20B model matched the 120B model's accuracy at 58% of the cost.”</p>
+            <div class="qsrc">Personal project · LLM infrastructure</div>
+          </div>
         </div>
       </div>
       <div class="lab" id="lab-gateway">
+        <div class="incident"><div class="claim-label">What went wrong</div><p class="broke"><b>Some calls came back with an empty answer instead of an error.</b> The eval harness now treats an empty answer as a failure and retries up to 3 times with growing waits (15 s, then 30 s), so one flaky call doesn't mark a model wrong.</p></div>
         <p class="lab-note"><b>What runs here:</b> the routing rules, prices, cache key, fallback order and budget check are ported from <span class="mono">app/router.py</span>, <span class="mono">config.py</span> and <span class="mono">cache.py</span> and run in your browser. <b>What's recorded:</b> answers, costs and latencies for the 20 eval prompts are replayed from my real eval run (<span class="mono">evals/results.csv</span>). <span id="gw-mode-note">Other prompts are routed, but no model is called, because that needs an API key.</span></p>
         <div class="grid2">
           <div>
@@ -405,21 +537,20 @@ a{color:inherit}
       <div class="proj-top">
         <div class="proj-left">
           <div class="ptitle"><span class="num">02</span><h3>MCP agent + RAG server</h3><span class="badge live"><span class="dot"></span>Live</span></div>
-          <p class="pitch">Paste a document, change the chunk size, ask a question, and see the exact MCP tool call an agent makes to my RAG server and what comes back.</p>
-          <p class="stack">FastMCP · ChromaDB · all-MiniLM-L6-v2 · OpenAI Agents SDK · mcp-use + LangChain · Playwright MCP · Groq · LangSmith</p>
-          <div class="pactions">
-            <button class="btn small primary" data-lab="lab-mcp">Open demo →</button>
-            <a class="btn small" href="https://github.com/Anjalik112/mcp-browser-agent" target="_blank" rel="noopener">GitHub</a>
-          </div>
+          <p class="pitch">Paste any document, change the chunk size, ask a question, and see the exact MCP tool call an agent sends to the RAG server and what comes back.</p>
+          <p class="stack">chunk (sentence-aware, overlapping) → search_docs over MCP JSON-RPC → ranked chunks with sources → grounded answer.</p>
+          <div class="plinks"><a class="tlink" href="#lab-mcp">Open lab <span>→</span></a><a class="tlink muted" href="https://github.com/Anjalik112/mcp-browser-agent" target="_blank" rel="noopener">GitHub ↗</a></div>
         </div>
         <div class="proj-right">
-          <div class="claim-label">What I built</div>
-          <p class="claim">A RAG server that speaks the Model Context Protocol, with three tools: <span class="mono">ingest_folder</span>, <span class="mono">search_docs</span> and <span class="mono">list_sources</span>. Two agents use it: one built with the OpenAI Agents SDK and one with mcp-use, alongside browser, search and Airbnb MCP servers. It also plugs straight into Claude Desktop.</p>
-          <div class="claim-label">A decision worth asking me about</div>
-          <p class="broke"><b>Re-ingesting a folder must not duplicate chunks.</b> Each chunk's ID is a hash of its file name, position and opening text, and chunks are written with upsert, so running ingest again overwrites instead of appending. A unit test checks this.</p>
+          <div class="qwrap">
+            <div class="claim-label">Proves this line on the résumé</div>
+            <p class="quote">“Built a RAG server on the Model Context Protocol (FastMCP, ChromaDB, MiniLM embeddings) exposing ingest, search and source-listing tools, used by agents built on the OpenAI Agents SDK and mcp-use alongside Playwright and web-search MCP servers; runs on Groq's free tier and plugs into Claude Desktop.”</p>
+            <div class="qsrc">Personal project · Agents & retrieval</div>
+          </div>
         </div>
       </div>
       <div class="lab" id="lab-mcp">
+        <div class="incident"><div class="claim-label">A decision worth asking me about</div><p class="broke"><b>Re-ingesting a folder must not duplicate chunks.</b> Each chunk's ID is a hash of its file name, position and opening text, and chunks are written with upsert, so running ingest again overwrites instead of appending. A unit test checks this.</p></div>
         <p class="lab-note"><b>What runs here:</b> <span class="mono">chunk_text()</span> is ported line for line from <span class="mono">rag/chunking.py</span>. The real server ranks chunks with MiniLM embeddings in ChromaDB. <b>This page uses BM25 keyword ranking instead</b>, so it can run without a server. The answer step needs an LLM, so it's replaced by the best-matching sentence, clearly marked.</p>
         <div class="grid2">
           <div>
@@ -448,22 +579,21 @@ a{color:inherit}
     <article class="proj" id="p-blood">
       <div class="proj-top">
         <div class="proj-left">
-          <div class="ptitle"><span class="num">03</span><h3>Blood report analyzer</h3><span class="badge opt"><span class="dot" style="background:var(--warn)"></span>Live · agents need backend</span></div>
-          <p class="pitch">Drop in a lab report PDF and watch it get read, turned into a table of results, and flagged against each reference range, before the AI agents write their summary.</p>
-          <p class="stack">FastAPI · CrewAI (4 agents) · Groq · pdfplumber · MongoDB · Celery + Redis · Docker · Streamlit</p>
-          <div class="pactions">
-            <button class="btn small primary" data-lab="lab-blood">Open demo →</button>
-            <a class="btn small" href="https://github.com/Anjalik112/Blood-test-report" target="_blank" rel="noopener">GitHub</a>
-          </div>
+          <div class="ptitle"><span class="num">03</span><h3>Blood report analyzer</h3><span class="badge opt"><span class="dot" style="background:var(--warn)"></span>Live · agents on server</span></div>
+          <p class="pitch">Drop in a lab report PDF and watch it get read, turned into a results table, and checked against every reference range before the agents write their analysis.</p>
+          <p class="stack">PDF → text (3,000-char cap) → results table → range check → 4 CrewAI agents → MongoDB. Your file never leaves the browser.</p>
+          <div class="plinks"><a class="tlink" href="#lab-blood">Open lab <span>→</span></a><a class="tlink muted" href="https://github.com/Anjalik112/Blood-test-report" target="_blank" rel="noopener">GitHub ↗</a></div>
         </div>
         <div class="proj-right">
-          <div class="claim-label">What I built</div>
-          <p class="claim">I started from a buggy CrewAI codebase (joke agents, blocking calls, no storage) and made it production-shaped. Four specialist agents (doctor, abnormal findings, nutrition, exercise) now run in sequence. The API returns only the sections the question asks for, keeps the server responsive while agents run, saves every analysis to MongoDB, and caps public use per day.</p>
-          <div class="claim-label">What went wrong</div>
-          <p class="broke"><b>Long PDFs blew past the model's token limit</b>, and four agents per report ran into Groq's free-tier rate limit. I capped extracted text at about 3,000 characters and throttled each agent to 14 requests a minute. Later, the Groq model the agents used was retired, so the model now comes from config instead of being hard-coded.</p>
+          <div class="qwrap">
+            <div class="claim-label">Proves this line on the résumé</div>
+            <p class="quote">“Turned a buggy CrewAI prototype into a FastAPI service where four specialist agents (doctor, abnormal findings, nutrition, exercise) analyse blood-test PDFs, return only the sections a question needs, store every analysis in MongoDB, and run in Docker behind a daily usage cap.”</p>
+            <div class="qsrc">Personal project · Medical AI</div>
+          </div>
         </div>
       </div>
       <div class="lab" id="lab-blood">
+        <div class="incident"><div class="claim-label">What went wrong</div><p class="broke"><b>Long PDFs blew past the model's token limit</b>, and four agents per report ran into Groq's free-tier rate limit. I capped extracted text at about 3,000 characters and throttled each agent to 14 requests a minute. Later, the Groq model the agents used was retired, so the model now comes from config instead of being hard-coded.</p></div>
         <p class="lab-note"><b>What runs here:</b> PDF text extraction (pdf.js), the 3,000-character cap from <span class="mono">tools.py</span>, and a result parser and range checker that run entirely in your browser. Your PDF is not uploaded anywhere. <b>The agent step</b> needs the FastAPI backend, which holds the Groq key. <span id="bl-mode-note">It isn't connected here, so the demo shows the exact request the agents would receive.</span> Sample reports are the dummy reports from the repo. This is not medical advice.</p>
         <div class="row">
           <button class="btn small" data-sample="samples/report-1.pdf">Sample 1 · full CBC</button>
@@ -491,22 +621,21 @@ a{color:inherit}
     <article class="proj" id="p-ner">
       <div class="proj-top">
         <div class="proj-left">
-          <div class="ptitle"><span class="num">04</span><h3>Medical entity recognition + linking</h3><span class="badge live"><span class="dot"></span>Live</span></div>
-          <p class="pitch">See how much a model's score depends on how you grade it. Flip between strict and relaxed matching on a real prediction, then map side-effect phrases to SNOMED-CT codes.</p>
-          <p class="stack">Hugging Face biomedical NER · Groq LLMs · CADEC corpus · strict + relaxed span evaluation · RapidFuzz · SentenceTransformers · SNOMED-CT / MedDRA</p>
-          <div class="pactions">
-            <button class="btn small primary" data-lab="lab-ner">Open demo →</button>
-            <a class="btn small" href="https://github.com/Anjalik112/Name-Entity-Recognization" target="_blank" rel="noopener">GitHub</a>
-          </div>
+          <div class="ptitle"><span class="num">04</span><h3>Medical entity recognition</h3><span class="badge live"><span class="dot"></span>Live</span></div>
+          <p class="pitch">Watch the same prediction score F1 0.31 or 0.46 depending only on the grading rule, then map side-effect phrases to SNOMED-CT codes.</p>
+          <p class="stack">Real gold vs predicted spans from CADEC. Strict and relaxed matching, fuzzy linking with the 60-point cutoff.</p>
+          <div class="plinks"><a class="tlink" href="#lab-ner">Open lab <span>→</span></a><a class="tlink muted" href="https://github.com/Anjalik112/Name-Entity-Recognization" target="_blank" rel="noopener">GitHub ↗</a></div>
         </div>
         <div class="proj-right">
-          <div class="claim-label">What I built</div>
-          <p class="claim">A six-step pipeline on CADEC, a corpus of 1,250 patient forum posts about drug side effects. It extracts adverse drug reactions, drugs, diseases and symptoms, scores the output against gold labels under strict and relaxed matching, and links each side effect to a SNOMED-CT code using fuzzy matching and embedding similarity.</p>
-          <div class="claim-label">What went wrong</div>
-          <p class="broke"><b>The off-the-shelf model scored F1 0.05 on symptoms.</b> It tags many words as symptoms that CADEC labels as side effects. That's the result I'm least happy with, and the next step is fine-tuning on CADEC's own labels instead of mapping a general model's labels across.</p>
+          <div class="qwrap">
+            <div class="claim-label">Proves this line on the résumé</div>
+            <p class="quote">“Built a medical NER and entity-linking pipeline on the CADEC corpus (1,250 patient forum posts): extracted side effects, drugs, diseases and symptoms with a biomedical transformer and Groq LLMs, scored them under strict and relaxed span matching, and linked side effects to SNOMED-CT codes with fuzzy and embedding matching.”</p>
+            <div class="qsrc">Personal project · Medical NLP</div>
+          </div>
         </div>
       </div>
       <div class="lab" id="lab-ner">
+        <div class="incident"><div class="claim-label">What went wrong</div><p class="broke"><b>The off-the-shelf model scored F1 0.05 on symptoms.</b> It tags many words as symptoms that CADEC labels as side effects. That's the result I'm least happy with, and the next step is fine-tuning on CADEC's own labels instead of mapping a general model's labels across.</p></div>
         <p class="lab-note"><b>What runs here:</b> the strict and relaxed matching rules from <span class="mono">task_3.py</span> and <span class="mono">task_5.py</span>, applied to the real gold and predicted spans for one CADEC post. The post text isn't public, so spans are drawn by character position. The linker uses <span class="mono">token_set_ratio</span> with the 60-point cutoff from <span class="mono">task_6.py</span>.</p>
         <div class="row" style="justify-content:space-between">
           <div class="seg" id="ner-mode"><button data-m="strict" class="on">Strict: exact span + label</button><button data-m="relaxed">Relaxed: overlap + label</button></div>
@@ -534,76 +663,94 @@ a{color:inherit}
       <div class="proj-top">
         <div class="proj-left">
           <div class="ptitle"><span class="num">05</span><h3>Agentic RAG knowledge assistant</h3><span class="badge wip">In progress</span></div>
-          <p class="pitch">A full-stack assistant that answers only from the documents you upload, with citations, and asks a clarifying question when a request is ambiguous.</p>
-          <p class="stack">FastAPI · agent routing (clarify / retrieve / answer) · BM25 + vector retrieval · RAGAS evaluation</p>
-          <div class="pactions">
-            <a class="btn small" href="https://github.com/Anjalik112/ai-knowledge-assistant" target="_blank" rel="noopener">GitHub · read the spec</a>
-          </div>
+          <p class="pitch">A full-stack assistant that answers only from the documents you upload, cites every claim, and asks a clarifying question when a request is ambiguous.</p>
+          <p class="stack">route → clarify / retrieve → answer. BM25 + vector retrieval. RAGAS evaluation: faithfulness, relevancy, context precision.</p>
+          <div class="plinks"><span class="tlink off">Demo after first release</span><a class="tlink muted" href="https://github.com/Anjalik112/ai-knowledge-assistant" target="_blank" rel="noopener">GitHub ↗</a></div>
         </div>
         <div class="proj-right">
-          <div class="claim-label">Where it stands</div>
-          <p class="claim">Spec first, code second. The design covers the API (<span class="mono">POST /documents</span>, <span class="mono">GET /documents</span>, <span class="mono">POST /chat</span>), the agent flow, the data model, and an evaluation plan written before any code: around 20 question–answer pairs scored with RAGAS on faithfulness, answer relevancy and context precision.</p>
-          <div class="claim-label">The experiments I'll run</div>
-          <p class="broke">Chunk size 400 vs 800, and top-k 3 vs 5, measured against the same test set. A live demo goes here once the first version ships.</p>
+          <div class="qwrap">
+            <div class="claim-label">Proves this line on the résumé</div>
+            <p class="quote">“Designing a full-stack agentic RAG assistant (FastAPI; POST /documents, GET /documents, POST /chat) with an evaluation plan written before the code: about 20 question–answer pairs scored with RAGAS, comparing chunk size 400 vs 800 and top-k 3 vs 5.”</p>
+            <div class="qsrc">Personal project · Spec written, building now</div>
+          </div>
         </div>
       </div>
-    </article>
+      </article>
   </div>
 </section>
 
 <section class="block" id="experience">
   <div class="wrap">
-    <div class="shead"><div><div class="eyebrow">Experience</div><h2>Where this came from</h2></div></div>
-
-    <div class="job">
-      <div><h3>Insightsilica Pvt. Ltd.</h3><div class="role">Software Developer</div><div class="when">Jun 2026 – Present · Mumbai</div></div>
+    <div class="slabel">Track</div>
+    <h2 class="stitle">Where this came from</h2>
+    <p class="ssub">The short version is below. Every project above links to its code, so you can check the long version.</p>
+    <div class="track-grid">
       <div>
-        <ul>
-          <!-- TODO Anjali: add a number to each bullet if you have one (users, sensors, time saved) -->
-          <li>Build a PySide6 desktop application for semiconductor wafer temperature monitoring, covering sensor calibration, recipe and job management, and a job queue.</li>
-          <li>Built the Range Analysis and Interpolated Range Analysis tools: pick a time window with two pins, select a wafer area as a rectangle or circle, and get per-sensor statistics, all computed by one shared statistics module so every view agrees.</li>
-          <li>Built the Time Series and Wafer Map views with playback and live statistics, and a JSON export/import system so recipes and jobs move between machines.</li>
-        </ul>
-        <div class="tags">Python · PySide6 · data visualization · sensor data</div>
-      </div>
-    </div>
-
-    <div class="job">
-      <div><h3>EG Allied</h3><div class="role">AI/ML Developer</div><div class="when">Jan 2025 – May 2026</div></div>
-      <div>
-        <ul>
-          <!-- TODO Anjali: add languages supported, volume processed, latency or cost numbers -->
-          <li>Built a multilingual translation pipeline covering speech, text and images, with Deepgram for speech recognition and ElevenLabs for speech synthesis.</li>
-          <li>Added image translation to the same pipeline.</li>
-          <li>Ran the pipeline's services on AWS.</li>
-        </ul>
-        <div class="tags">Python · FastAPI · Deepgram ASR · ElevenLabs TTS · AWS</div>
-      </div>
-    </div>
-
-    <div class="edu">
-      <div><span class="eyebrow">Education</span><b style="margin-top:8px">B.Tech, Artificial Intelligence and Data Science</b><span>Maharashtra Institute of Technology, Aurangabad</span></div>
-      <div><span class="eyebrow">Toolbox</span>
-        <div class="skills" style="grid-template-columns:1fr 1fr;margin-top:10px">
-          <div><h4>LLM / AI</h4><p>RAG, Graph RAG, MCP, OpenAI Agents SDK, CrewAI, LangChain, LlamaIndex, LoRA</p></div>
-          <div><h4>Backend</h4><p>FastAPI, Celery, Redis, MongoDB, SQLite, Docker, Kubernetes, AWS</p></div>
+        <div class="tjob">
+          <div class="tj-h"><b>Insightsilica Pvt. Ltd.</b> <span>— Software Developer, Wafer Monitoring Platform</span></div>
+          <div class="tj-d">Jun 2026 — Present · Mumbai</div>
+          <ul>
+            <!-- TODO Anjali: add a number to each bullet if you have one -->
+            <li>Desktop application: PySide6 app for semiconductor wafer temperature monitoring, covering sensor calibration, recipe and job management, and a job queue.</li>
+            <li>Analysis tools: Range Analysis and Interpolated Range Analysis with two-pin time windows, rectangle and circle area selection, and per-sensor statistics from one shared statistics module.</li>
+            <li>Visualization: Time Series and Wafer Map views with playback and live statistics; JSON export/import so recipes and jobs move between machines.</li>
+          </ul>
+        </div>
+        <div class="tjob">
+          <div class="tj-h"><b>EG Allied</b> <span>— AI/ML Developer, Multilingual Translation Pipeline</span></div>
+          <div class="tj-d">Jan 2025 — May 2026</div>
+          <ul>
+            <!-- TODO Anjali: add languages supported, volume processed, latency or cost numbers -->
+            <li>Speech and text: multilingual translation pipeline with Deepgram for speech recognition and ElevenLabs for speech synthesis.</li>
+            <li>Images: added image translation to the same pipeline.</li>
+            <li>Cloud: ran the pipeline's services on AWS.</li>
+          </ul>
         </div>
       </div>
+      <aside>
+        <a class="tlink" href="https://github.com/Anjalik112" target="_blank" rel="noopener">See all the code <span>→</span></a>
+        <div class="slabel" style="margin-top:34px">Education</div>
+        <div class="edu1"><b>Maharashtra Institute of Technology, Aurangabad</b><span>B.Tech, Artificial Intelligence and Data Science</span></div>
+        <div class="slabel" style="margin-top:30px">Toolbox</div>
+        <div class="edu1"><b>LLM / AI</b><span>RAG, Graph RAG, MCP, OpenAI Agents SDK, CrewAI, LangChain, LlamaIndex, LoRA</span></div>
+        <div class="edu1"><b>Backend</b><span>FastAPI, Celery, Redis, MongoDB, SQLite, Docker, Kubernetes, AWS</span></div>
+      </aside>
     </div>
   </div>
 </section>
 
-<footer id="contact">
+</main>
+
+<main id="labview" class="hidden">
   <div class="wrap">
-    <div class="eyebrow">Contact</div>
-    <h2>Hiring for AI or GenAI engineering?<br>I'd like to hear about it.</h2>
-    <div class="btns">
-      <a class="btn primary" href="mailto:anjalik30111@gmail.com">Email me</a>
-      <a class="btn" href="https://github.com/Anjalik112" target="_blank" rel="noopener">GitHub</a>
-      <a class="btn" id="li-link" href="#" target="_blank" rel="noopener">LinkedIn</a>
-      <a class="btn" href="resume.pdf" target="_blank" rel="noopener">Résumé (PDF)</a>
+    <a class="back" href="#projects"><span>←</span> All labs</a>
+    <div class="lv-eyebrow"><span class="num" id="lv-num">01</span><i></i>Lab</div>
+    <h1 id="lv-title"></h1>
+    <p class="lv-pitch" id="lv-pitch"></p>
+    <p class="lv-stack" id="lv-stack"></p>
+    <div class="lv-proof">
+      <div class="qwrap"><div class="claim-label">Proves this line on the résumé</div><p class="quote" id="lv-quote"></p><div class="qsrc" id="lv-src"></div></div>
+      <a class="tlink muted" id="lv-gh" href="#" target="_blank" rel="noopener">View the code on GitHub ↗</a>
     </div>
-    <div class="fine">Static site · no analytics · no cookies · demos run in your browser</div>
+    <div id="labslot"></div>
+    <div class="lv-nav"><a id="lv-prev" class="tlink muted" href="#"></a><a id="lv-next" class="tlink" href="#"></a></div>
+  </div>
+</main>
+
+<footer id="contact">
+  <div class="wrap fgrid">
+    <div>
+      <div class="fname">Anjali Kulkarni</div>
+      <div class="frole">AI Engineer · Mumbai, India</div>
+      <div class="fnote">Built to be tried. Every demo on this site runs in your browser.</div>
+    </div>
+    <div class="flinks">
+      <a href="mailto:anjalik30111@gmail.com">Email</a>
+      <a href="https://github.com/Anjalik112" target="_blank" rel="noopener">GitHub</a>
+      <a id="li-link" href="#" target="_blank" rel="noopener">LinkedIn</a>
+      <a href="resume.pdf" target="_blank" rel="noopener">Résumé</a>
+      <a href="#projects">Projects</a>
+    </div>
   </div>
 </footer>
 
@@ -630,13 +777,49 @@ const now = () => performance.now();
 
 if (CONFIG.linkedin) $("#li-link").href = CONFIG.linkedin; else $("#li-link").classList.add("hidden");
 
-/* open / close labs */
-$$("[data-lab]").forEach(b => b.addEventListener("click", () => {
-  const lab = document.getElementById(b.dataset.lab);
-  const open = lab.classList.toggle("open");
-  b.textContent = open ? "Close demo ×" : "Open demo →";
-  if (open) { lab.dispatchEvent(new Event("labopen")); lab.scrollIntoView({behavior:"smooth", block:"nearest"}); }
-}));
+/* lab pages: each lab opens as its own view (#lab-gateway, #lab-mcp, ...) */
+const LABS = ["lab-gateway","lab-mcp","lab-blood","lab-ner"];
+const CARD = {"lab-gateway":"p-gateway","lab-mcp":"p-mcp","lab-blood":"p-blood","lab-ner":"p-ner"};
+(function labRouter(){
+  const slot = $("#labslot");
+  LABS.forEach(id => slot.appendChild(document.getElementById(id)));   // move every lab into the lab view
+  let lastLab = null;
+  function show(){
+    const h = location.hash.slice(1);
+    if (LABS.includes(h)) {
+      const card = document.getElementById(CARD[h]);
+      $("#lv-num").textContent = card.querySelector(".num").textContent;
+      $("#lv-title").textContent = card.querySelector("h3").textContent;
+      $("#lv-pitch").textContent = card.querySelector(".pitch").textContent;
+      $("#lv-stack").textContent = card.querySelector(".stack").textContent;
+      $("#lv-quote").textContent = card.querySelector(".quote").textContent;
+      $("#lv-src").textContent = card.querySelector(".qsrc").textContent;
+      $("#lv-gh").href = card.querySelector('a.tlink.muted').href;
+      LABS.forEach(id => document.getElementById(id).classList.toggle("open", id === h));
+      const i = LABS.indexOf(h), prev = LABS[i-1], next = LABS[i+1];
+      const name = id => document.getElementById(CARD[id]).querySelector("h3").textContent;
+      const num = id => document.getElementById(CARD[id]).querySelector(".num").textContent;
+      $("#lv-prev").href = prev ? "#"+prev : "#projects";
+      $("#lv-prev").innerHTML = prev ? `<span>←</span> ${num(prev)} ${name(prev)}` : `<span>←</span> All labs`;
+      $("#lv-next").href = next ? "#"+next : "#projects";
+      $("#lv-next").innerHTML = next ? `${num(next)} ${name(next)} <span>→</span>` : `All labs <span>→</span>`;
+      $("#home").classList.add("hidden"); $("#labview").classList.remove("hidden");
+      document.title = card.querySelector("h3").textContent + " · Anjali Kulkarni";
+      document.getElementById(h).dispatchEvent(new Event("labopen"));
+      window.scrollTo(0, 0);
+      lastLab = h;
+    } else {
+      const wasLab = !$("#labview").classList.contains("hidden");
+      $("#labview").classList.add("hidden"); $("#home").classList.remove("hidden");
+      document.title = "Anjali Kulkarni · AI Engineer";
+      const target = (h === "projects" && lastLab) ? document.getElementById(CARD[lastLab]) : (h && document.getElementById(h));
+      if (target) requestAnimationFrame(() => target.scrollIntoView({block: h === "projects" && lastLab ? "center" : "start"}));
+      else if (wasLab) window.scrollTo(0, 0);
+    }
+  }
+  window.addEventListener("hashchange", show);
+  show();
+})();
 
 /* =========================================================
    01 · GATEWAY  (ported from llm-cost-gateway/app)
@@ -1118,6 +1301,27 @@ function link(){
   $("#ln-run").addEventListener("click", link);
   $("#ln-q").addEventListener("keydown", e => { if (e.key==="Enter") link(); });
   link();
+})();
+
+/* ---- this page, measured live ---- */
+(function vitals(){
+  const set = (id, v, unit) => { const e = document.getElementById(id); if (e) e.innerHTML = v + (unit ? `<small>${unit}</small>` : ""); };
+  try {
+    const nav = performance.getEntriesByType("navigation")[0];
+    if (nav) {
+      set("v-ttfb", Math.max(1, Math.round(nav.responseStart - nav.requestStart)), "ms");
+      const domTick = () => nav.domContentLoadedEventEnd ? set("v-dom", Math.round(nav.domContentLoadedEventEnd), "ms") : setTimeout(domTick, 200);
+      domTick();
+    }
+    new PerformanceObserver(l => { const e = l.getEntries().pop(); if (e) set("v-lcp", Math.round(e.startTime), "ms"); }).observe({type:"largest-contentful-paint", buffered:true});
+  } catch(e) {}
+  let frames = 0, last = performance.now();
+  (function loop(t){ frames++; if (t - last >= 1000) { set("v-fps", Math.round(frames * 1000 / (t - last))); frames = 0; last = t;
+      if (performance.memory) set("v-heap", (performance.memory.usedJSHeapSize/1048576).toFixed(0), "mb"); }
+    requestAnimationFrame(loop); })(last);
+  let runs = 0; const bump = () => set("v-runs", ++runs);
+  ["#gw-send","#mcp-run","#ln-run"].forEach(q => document.querySelector(q)?.addEventListener("click", bump));
+  document.querySelectorAll("#gw-chips, #mcp-chips, #ln-chips, [data-sample], #ner-mode").forEach(el => el.addEventListener("click", bump));
 })();
 </script>
 </body>
