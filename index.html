@@ -537,8 +537,8 @@ footer{padding:44px 0 56px}
       <div class="proj-top">
         <div class="proj-left">
           <div class="ptitle"><span class="num">02</span><h3>MCP agent + RAG server</h3><span class="badge live"><span class="dot"></span>Live</span></div>
-          <p class="pitch">Paste any document, change the chunk size, ask a question, and see the exact MCP tool call an agent sends to the RAG server and what comes back.</p>
-          <p class="stack">chunk (sentence-aware, overlapping) → search_docs over MCP JSON-RPC → ranked chunks with sources → grounded answer.</p>
+          <p class="pitch">Ask the live agent anything and watch it pick an MCP server: my RAG server for the company handbook, DuckDuckGo for live web facts, or Airbnb for stays. Every tool call, its arguments and its result are shown.</p>
+          <p class="stack">question → agent (OpenAI Agents SDK, Groq) → picks docs-rag · DuckDuckGo · Airbnb MCP tools over stdio → grounded answer with sources. Plus an in-browser view of how the RAG server chunks and ranks a document.</p>
           <div class="plinks"><a class="tlink" href="#lab-mcp">Open lab <span>→</span></a><a class="tlink muted" href="https://github.com/Anjalik112/mcp-browser-agent" target="_blank" rel="noopener">GitHub ↗</a></div>
         </div>
         <div class="proj-right">
@@ -551,7 +551,17 @@ footer{padding:44px 0 56px}
       </div>
       <div class="lab" id="lab-mcp">
         <div class="incident"><div class="claim-label">A decision worth asking me about</div><p class="broke"><b>Re-ingesting a folder must not duplicate chunks.</b> Each chunk's ID is a hash of its file name, position and opening text, and chunks are written with upsert, so running ingest again overwrites instead of appending. A unit test checks this.</p></div>
-        <p class="lab-note"><b>What runs here:</b> <span class="mono">chunk_text()</span> is ported line for line from <span class="mono">rag/chunking.py</span>. The real server ranks chunks with MiniLM embeddings in ChromaDB. <b>This page uses BM25 keyword ranking instead</b>, so it can run without a server. The answer step needs an LLM, so it's replaced by the best-matching sentence, clearly marked.</p>
+        <div class="panel" style="margin-bottom:14px">
+          <h4>Live agent · three MCP servers</h4>
+          <p class="src" style="margin:0 0 10px">Runs on my server: an OpenAI Agents SDK agent on Groq, connected over stdio to <span class="mono">docs-rag</span> (my RAG server, with the company handbook from <span class="mono">sample_docs/</span>), <span class="mono">duckduckgo-mcp-server</span> and <span class="mono">@openbnb/mcp-server-airbnb</span>. The Airbnb server respects Airbnb's robots.txt, which blocks automated search pages, so expect it to decline searches.</p>
+          <div class="row"><input type="text" id="ag-q" placeholder="Ask about the handbook, the web, or a place to stay" style="flex:1"><button class="btn small primary" id="ag-run">Ask agent</button></div>
+          <div class="chips" id="ag-chips"></div>
+          <div class="grid2 mt">
+            <div><div class="panel"><h4>MCP tool calls</h4><div id="ag-steps"><p class="src">The tools the agent chooses appear here.</p></div></div></div>
+            <div><div class="panel"><h4>Agent answer</h4><div class="answer" id="ag-answer">Ask a question to run the agent.</div><div class="pills" id="ag-pills"></div></div></div>
+          </div>
+        </div>
+        <p class="lab-note"><b>Below, in your browser:</b> how the RAG server splits and ranks a document. <span class="mono">chunk_text()</span> is ported line for line from <span class="mono">rag/chunking.py</span>. The real server ranks chunks with MiniLM embeddings in ChromaDB. <b>This page uses BM25 keyword ranking instead</b>, so it can run without a server. The answer step needs an LLM, so it's replaced by the best-matching sentence, clearly marked.</p>
         <div class="grid2">
           <div>
             <div class="row" style="margin-bottom:8px"><input type="text" id="mcp-file" value="company_handbook.md" style="max-width:260px"><span class="mono" style="font-size:12px;color:var(--muted)">sample_docs/ from the repo. Edit it or paste your own text.</span></div>
@@ -773,6 +783,7 @@ footer{padding:44px 0 56px}
 const CONFIG = {
   gatewayApi: "https://askulkarniii-llm-cost-gateway.hf.space",
   bloodApi: "https://askulkarniii-blood-report-api.hf.space",
+  mcpApi: "https://anjalik11-mcp-agent-api.hf.space",
   linkedin: "https://www.linkedin.com/in/anjali-kulkarni11/"   // e.g. "https://www.linkedin.com/in/your-handle"
 };
 
@@ -885,8 +896,11 @@ async function gwSend(){
   const budget = parseFloat($("#gw-budget").value) || 0;
   const t0 = now();
   const key = "llm-cache:" + await sha256(prompt.trim());
+  const evalId = evalIdFor(prompt);
+  const live = evalId === null && !!CONFIG.gatewayApi;
 
-  // 1. cache
+  // 1. cache (simulated in the browser only for replayed eval prompts; the live server does its own)
+  if (live) { /* skip straight to the live call */ } else
   if (redisDown) {
     traceItem(tr,"warn","cache.get() → RedisError, caught", "Redis unreachable: treated as a miss, request continues (cache.py)", (now()-t0).toFixed(2)+" ms");
   } else if (gw.cache.has(key)) {
@@ -902,21 +916,18 @@ async function gwSend(){
   }
   await sleep(120);
 
-  // 2. budget
-  if (gw.spent >= budget) {
+  // 2. budget (simulated only for replayed prompts; the live server enforces its own)
+  if (!live && gw.spent >= budget) {
     traceItem(tr,"bad",`budget check: spent $${fmt$(gw.spent)} ≥ $${budget}`, "HTTP 429: Daily budget reached. Try again tomorrow.");
     ans.textContent = `429 · Daily budget of $${budget} reached. Try again tomorrow.`;
     pills.innerHTML = `<span class="pill r">429</span>`;
     return;
   }
-  traceItem(tr,"ok",`budget check: $${fmt$(gw.spent)} of $${budget} used`);
-  await sleep(120);
-
-  const evalId = evalIdFor(prompt);
+  if (!live) { traceItem(tr,"ok",`budget check: $${fmt$(gw.spent)} of $${budget} used`); await sleep(120); }
 
   // live backend path for non-eval prompts
-  if (evalId === null && CONFIG.gatewayApi) {
-    traceItem(tr,"info",`POST ${CONFIG.gatewayApi}/chat`, "live gateway: routing runs on the server, chaos switches don't apply");
+  if (live) {
+    traceItem(tr,"info",`POST ${CONFIG.gatewayApi}/chat`, "live gateway: cache, budget, routing and fallback all run on the server; chaos switches don't apply");
     try {
       const r = await fetch(CONFIG.gatewayApi.replace(/\/$/,"") + "/chat", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({prompt})});
       const j = await r.json().catch(() => ({}));
@@ -935,7 +946,14 @@ async function gwSend(){
       }
       if (!r.ok) throw new Error(j.detail || ("HTTP " + r.status));
       (j.failed_attempts||[]).forEach(f => traceItem(tr,"bad","fallback (live)", f));
-      traceItem(tr,"ok",`${j.cached ? "cache HIT" : j.tier + " → " + j.model} (live)`, j.cached ? "served from the gateway's Redis cache" : `${j.input_tokens} in / ${j.output_tokens} out tokens`, j.latency_ms+" ms");
+      if (j.cached) {
+        traceItem(tr,"ok","cache HIT (live)", "same prompt answered earlier: served from the gateway's cache, no model called", j.latency_ms+" ms");
+        traceItem(tr,"ok","0 tokens, $0", `originally answered by ${j.model} (${j.tier} tier)`);
+      } else {
+        traceItem(tr,"info","cache MISS (live)", "new prompt: not in the gateway's cache");
+        traceItem(tr,"ok",`budget check passed (live)`);
+        traceItem(tr,"ok",`${j.tier} → ${j.model} (live)`, `${j.input_tokens} in / ${j.output_tokens} out tokens · cached for 24 h`, j.latency_ms+" ms");
+      }
       ans.textContent = j.answer;
       pills.innerHTML = `<span class="pill g">live</span><span class="pill">${j.tier}</span><span class="pill">${j.model}</span><span class="pill">$${fmt$(j.cost_usd)}</span><span class="pill">${j.latency_ms} ms</span>${(j.failed_attempts||[]).length?`<span class="pill r">${j.failed_attempts.length} fallback</span>`:""}${j.cached?'<span class="pill g">cached</span>':""}`;
       gw.spent += j.cost_usd; $("#gw-spent").textContent = "$"+fmt$(gw.spent);
@@ -1133,6 +1151,53 @@ function mcpRun(){
   $("#mcp-chips").innerHTML = qs.map(q=>`<button class="chip">${esc(q)}</button>`).join("");
   $$("#mcp-chips .chip").forEach(c => c.addEventListener("click", () => { $("#mcp-q").value = c.textContent; mcpRun(); }));
   mcpRechunk();
+})();
+
+/* live MCP agent: docs-rag, DuckDuckGo and Airbnb MCP servers on my Space */
+const AG_SERVER_PILL = {"docs-rag":"g","duckduckgo":"","airbnb":"a"};
+function agStep(st, i){
+  const args = esc(JSON.stringify(st.arguments||{}));
+  const bad = st.error || st.is_error;
+  const out = st.error ? st.error : (st.output||"");
+  return `<div class="chunk ${i===0?"top":""}"><div class="h"><span><span class="pill ${AG_SERVER_PILL[st.server]??""}">${esc(st.server)}</span> <b>${esc(st.tool)}</b></span><span>${st.ms??"?"} ms${bad?' · <span style="color:var(--bad)">error</span>':""}${st.output_chars>1500?` · ${st.output_chars} chars`:""}</span></div><div class="mono" style="font-size:12px;margin:6px 0">args ${args}</div><pre class="json" style="max-height:180px;overflow:auto;white-space:pre-wrap;margin:0">${esc(out)}</pre></div>`;
+}
+let agBusy = false;
+async function agRun(){
+  const q = $("#ag-q").value.trim(); if (!q || agBusy) return;
+  const ans = $("#ag-answer"), steps = $("#ag-steps"), pills = $("#ag-pills");
+  if (!CONFIG.mcpApi) { ans.textContent = "The live agent isn't configured."; return; }
+  agBusy = true; $("#ag-run").disabled = true;
+  ans.textContent = "Running the agent… The first question after a quiet spell can take up to a minute while the server wakes up.";
+  steps.innerHTML = `<p class="src">Waiting for the agent…</p>`; pills.innerHTML = "";
+  const t0 = now();
+  try {
+    const r = await fetch(CONFIG.mcpApi.replace(/\/$/,"") + "/ask", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({question:q})});
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      ans.textContent = d.detail || `The server answered ${r.status}.`;
+      steps.innerHTML = `<p class="src">No tool calls.</p>`;
+      pills.innerHTML = `<span class="pill r">HTTP ${r.status}</span>`; return;
+    }
+    const st = d.steps || [];
+    steps.innerHTML = st.length ? st.map(agStep).join("") : `<p class="src">The agent answered without calling a tool.</p>`;
+    ans.innerHTML = esc(d.answer).replace(/(https?:\/\/[^\s)\]]*[^\s)\].,;:!?])/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+    const used = [...new Set(st.map(s => s.server))];
+    pills.innerHTML = used.map(s => `<span class="pill ${AG_SERVER_PILL[s]??""}">${esc(s)}</span>`).join("")
+      + `<span class="pill">${st.length} tool call(s)</span>`
+      + (d.tokens ? `<span class="pill">${d.tokens.input + d.tokens.output} tokens · ${d.tokens.requests} LLM calls</span>` : "")
+      + `<span class="pill">${((d.elapsed_ms ?? (now()-t0))/1000).toFixed(1)} s</span><span class="pill">${esc(d.model||"")}</span>`;
+  } catch (e) {
+    ans.textContent = "Couldn't reach the agent server. It may be waking up; try again in a minute.";
+    steps.innerHTML = `<p class="src">No tool calls.</p>`;
+    pills.innerHTML = `<span class="pill r">network error</span>`;
+  } finally { agBusy = false; $("#ag-run").disabled = false; }
+}
+(function agInit(){
+  const qs = ["How many days of annual leave do employees get?","What is the latest stable Python release?","Find an Airbnb in Goa for 2 adults from 2027-01-20 to 2027-01-23","Who handles laptop repairs?"];
+  $("#ag-chips").innerHTML = qs.map(q=>`<button class="chip">${esc(q)}</button>`).join("");
+  $$("#ag-chips .chip").forEach(c => c.addEventListener("click", () => { $("#ag-q").value = c.textContent; agRun(); }));
+  $("#ag-run").addEventListener("click", agRun);
+  $("#ag-q").addEventListener("keydown", e => { if (e.key==="Enter") agRun(); });
 })();
 
 /* =========================================================
