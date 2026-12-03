@@ -580,21 +580,21 @@ footer{padding:44px 0 56px}
       <div class="proj-top">
         <div class="proj-left">
           <div class="ptitle"><span class="num">03</span><h3>Blood report analyzer</h3><span class="badge live"><span class="dot"></span>Live</span></div>
-          <p class="pitch">Drop in a lab report PDF and watch it get read, turned into a results table, and checked against every reference range before the agents write their analysis.</p>
-          <p class="stack">PDF → text → results parsed and flagged in code → CrewAI agents explain the flagged results in plain language. Sample reports included.</p>
+          <p class="pitch">Drop in a lab report PDF and watch it get read and checked against every reference range, then four AI agents (a doctor, an abnormal-findings specialist, a nutritionist and an exercise coach) each give their part of the analysis.</p>
+          <p class="stack">PDF → results parsed and flagged in code → 4 CrewAI agents: doctor, abnormal findings, nutritionist, exercise coach. Sample reports included.</p>
           <div class="plinks"><a class="tlink" href="#lab-blood">Open lab <span>→</span></a><a class="tlink muted" href="https://github.com/Anjalik112/Blood-test-report" target="_blank" rel="noopener">GitHub ↗</a></div>
         </div>
         <div class="proj-right">
           <div class="qwrap">
             <div class="claim-label">Proves this line on the résumé</div>
-            <p class="quote">“Turned a buggy CrewAI prototype into a FastAPI service that parses blood-test PDFs and flags every result in code against the report’s own reference ranges, then runs only the CrewAI agents a question needs to explain them; deployed on Hugging Face Spaces within Groq’s free-tier token limit, behind a daily usage cap.”</p>
+            <p class="quote">“Built a multi-agent blood-report analyzer: a FastAPI service where four CrewAI agents (doctor, abnormal findings, nutritionist, exercise coach) work from results parsed and flagged in code plus a curated nutrition, exercise and reference-link knowledge base; paced to fit Groq’s free-tier token limit and deployed on Hugging Face Spaces.”</p>
             <div class="qsrc">Personal project · Medical AI</div>
           </div>
         </div>
       </div>
       <div class="lab" id="lab-blood">
-        <div class="incident"><div class="claim-label">What went wrong</div><p class="broke"><b>The agent called a report "all normal" when haemoglobin was low.</b> It was meant to call a parsing tool but often skipped it, and the tool used hard-coded ranges anyway. Now code parses every result and flags it against the ranges printed on the report, and the LLM only explains those flags. Separately, running four agents per request hit Groq's 8,000-tokens-per-minute free limit, so only the agents a question needs run now, with one retry on rate limits.</p></div>
-        <p class="lab-note"><b>What runs here:</b> steps 1–4 (PDF text extraction with pdf.js, the 3,000-character cap from <span class="mono">tools.py</span>, the result parser and the range check) run in your browser. <b>Step 5 sends the PDF to my FastAPI service on Hugging Face</b>, where code flags every result and CrewAI agents explain them using Groq. <span id="bl-mode-note"></span> Please use the sample reports or a dummy report, not your own medical records. This is not medical advice.</p>
+        <div class="incident"><div class="claim-label">What went wrong</div><p class="broke"><b>The agent called a report "all normal" when haemoglobin was low.</b> It was meant to call a parsing tool but often skipped it, and the tool used hard-coded ranges anyway. Now code parses every result and flags it against the ranges printed on the report, and the LLM only explains those flags. Running four agents per request also hit Groq's 8,000-tokens-per-minute free limit, so the agents now run one at a time, a token budget paces them, and a rate-limit error triggers one retry.</p></div>
+        <p class="lab-note"><b>What runs here:</b> steps 1–4 (PDF text extraction with pdf.js, the 3,000-character cap from <span class="mono">tools.py</span>, the result parser and the range check) run in your browser. <b>Step 5 sends the PDF to my FastAPI service on Hugging Face</b>, where code flags every result and four CrewAI agents (doctor, abnormal findings, nutritionist, exercise coach) analyse it using Groq. <span id="bl-mode-note"></span> Please use the sample reports or a dummy report, not your own medical records. This is not medical advice.</p>
         <div class="row">
           <button class="btn small" data-sample="samples/report-1.pdf">Sample 1 · full CBC</button>
           <button class="btn small" data-sample="samples/report-2.pdf">Sample 2 · CBC with lab flags</button>
@@ -1188,22 +1188,23 @@ async function runBlood(buf, fileName){
       : `<tr><td colspan="5" style="color:var(--muted)">No "name value unit range" rows found. The agents would still read the raw text.</td></tr>`;
     $("#bl-pills").innerHTML = `<span class="pill g">${counts.Normal} normal</span><span class="pill r">${counts.Low} low</span><span class="pill r">${counts.High} high</span><span class="pill a">${counts.Limit} at limit</span>`;
     await sleep(150);
-    const query = "Which of my results are out of range, and what could cause them?";
+    const query = "Give me a full analysis of my report: what is out of range, what to eat, and which exercise is safe.";
     if (CONFIG.bloodApi) {
       stage(4,"","calling backend…");
-      $("#bl-agent").textContent = "Sent to the FastAPI backend. Four CrewAI agents are reading the report; this usually takes 20 to 60 seconds, plus about 30 s if the free server was asleep.";
+      $("#bl-agent").textContent = "Sent to the FastAPI backend. Four agents (doctor, abnormal findings, nutritionist, exercise coach) run one after another, paced to stay inside Groq's free token limit. This takes about 1 to 2 minutes.";
       const fd = new FormData(); fd.append("file", new Blob([buf],{type:"application/pdf"}), fileName); fd.append("query", query);
       try {
         const r = await fetch(CONFIG.bloodApi.replace(/\/$/,"") + "/analyze", {method:"POST", body:fd});
         const j = await r.json();
         if (!r.ok) { stage(4,"skip", r.status === 429 ? "daily limit reached" : "error " + r.status); $("#bl-agent").textContent = j.detail || JSON.stringify(j); return; }
         stage(4,"done", "agents finished");
-        const names = {doctor_report:"Summary", abnormal_info:"Out-of-range results", nutrition_plan:"Nutrition", exercise_routine:"Exercise"};
-        $("#bl-agent").innerHTML = Object.keys(names).filter(k => j[k]).map(k => `<b>${names[k]}</b>\n${esc(j[k])}`).join("\n\n") + `\n\n<span style="color:var(--muted)">Not medical advice. Generated by an LLM from a sample report.</span>`;
+        const names = {doctor_report:"Doctor agent", abnormal_info:"Abnormal findings agent", nutrition_plan:"Nutritionist agent", exercise_routine:"Exercise coach agent"};
+        const linkify = t => esc(t).replace(/https?:\/\/[^\s<)]+/g, u => `<a href="${u}" target="_blank" rel="noopener" style="color:var(--accent)">${u}</a>`);
+        $("#bl-agent").innerHTML = Object.keys(names).filter(k => j[k]).map(k => `<b style="color:var(--accent)">${names[k]}</b>\n${linkify(j[k])}`).join("\n\n");
       } catch(e) { stage(4,"skip","backend unreachable"); $("#bl-agent").textContent = "The backend didn't respond: " + (e.message||e); }
     } else {
       stage(4,"skip","backend not connected");
-      $("#bl-agent").innerHTML = `<span class="mono" style="font-size:12px">POST /analyze  multipart/form-data\n  file  = ${esc(fileName)} (${(bytes/1024).toFixed(0)} KB)\n  query = "${esc(query)}"\n\n→ pdfplumber reads the text (capped at 3,000 chars)\n→ code parses every result and flags it against the report\'s own ranges\n→ only the agents this question needs run: report explainer → out-of-range explainer\n→ the agents explain the flags; they never decide them</span>\n\n<span style="color:var(--muted)">Not run here because the agents need a Groq API key on a server. Clone the repo to run it, or I can demo it live in an interview.</span>`;
+      $("#bl-agent").innerHTML = `<span class="mono" style="font-size:12px">POST /analyze  multipart/form-data\n  file  = ${esc(fileName)} (${(bytes/1024).toFixed(0)} KB)\n  query = "${esc(query)}"\n\n→ pdfplumber reads the text (capped at 3,000 chars)\n→ code parses every result and flags it against the report\'s own ranges\n→ 4 agents run in turn: doctor → abnormal findings → nutritionist → exercise coach\n→ each agent gets the flagged results plus its own curated knowledge (food notes, exercise routine, reference links)</span>\n\n<span style="color:var(--muted)">Not run here because the agents need a Groq API key on a server. Clone the repo to run it, or I can demo it live in an interview.</span>`;
     }
   } catch(e) {
     stage(0,"skip","couldn't read PDF");
