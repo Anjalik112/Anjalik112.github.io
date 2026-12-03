@@ -595,6 +595,13 @@ footer{padding:44px 0 56px}
       <div class="lab" id="lab-blood">
         <div class="incident"><div class="claim-label">What went wrong</div><p class="broke"><b>The agent called a report "all normal" when haemoglobin was low.</b> It was meant to call a parsing tool but often skipped it, and the tool used hard-coded ranges anyway. Now code parses every result and flags it against the ranges printed on the report, and the LLM only explains those flags. Running four agents per request also hit Groq's 8,000-tokens-per-minute free limit, so the agents now run one at a time, a token budget paces them, and a rate-limit error triggers one retry.</p></div>
         <p class="lab-note"><b>What runs here:</b> steps 1–4 (PDF text extraction with pdf.js, the 3,000-character cap from <span class="mono">tools.py</span>, the result parser and the range check) run in your browser. <b>Step 5 sends the PDF to my FastAPI service on Hugging Face</b>, where code flags every result and four CrewAI agents (doctor, abnormal findings, nutritionist, exercise coach) analyse it using Groq. <span id="bl-mode-note"></span> Please use the sample reports or a dummy report, not your own medical records. This is not medical advice.</p>
+        <div class="panel" style="margin-bottom:14px">
+          <h4>1 · Ask a question (optional)</h4>
+          <div class="row"><input type="text" id="bl-q" placeholder="e.g. What is my haemoglobin range?  Leave empty for the full 4-agent analysis" style="flex:1"><button class="btn small primary" id="bl-ask">Ask</button></div>
+          <div class="chips" id="bl-chips"></div>
+          <p class="src" id="bl-route">Empty question: all four agents run (doctor, abnormal findings, nutritionist, exercise coach).</p>
+        </div>
+        <h4 class="claim-label" style="margin:0 0 8px">2 · Pick a report</h4>
         <div class="row">
           <button class="btn small" data-sample="samples/report-1.pdf">Sample 1 · full CBC</button>
           <button class="btn small" data-sample="samples/report-2.pdf">Sample 2 · CBC with lab flags</button>
@@ -1161,7 +1168,20 @@ function parseResults(text){
   }
   return out;
 }
+let blLast = null;
+function blRouteFor(q){  // mirrors sections_for_query() in crew_runner.py
+  q = q.toLowerCase().trim();
+  if (!q) return "all four agents";
+  const has = ks => ks.some(k => q.includes(k));
+  const food = has(["nutrition","meal","diet","food"," eat"]), ex = has(["exercise","workout","yoga","physical activity","gym"]);
+  if (has(["full analysis","full report","complete","everything","all four","summary","summarise","summarize","overview"]) || (food && ex)) return "all four agents";
+  if (food) return "the nutritionist agent";
+  if (ex) return "the exercise coach agent";
+  if (has(["out of range","out-of-range","abnormal","which results","what is wrong"])) return "the abnormal findings agent";
+  return "the doctor agent, answering only your question";
+}
 async function runBlood(buf, fileName){
+  blLast = {buf: buf.slice(0), fileName};
   $$("#bl-stages div").forEach((d,i)=>stage(i,"","—"));
   $("#bl-table tbody").innerHTML = ""; $("#bl-pills").innerHTML = ""; $("#bl-text").textContent = "…"; $("#bl-agent").textContent = "—";
   if (!window.pdfjsLib) { $("#bl-text").textContent = "pdf.js failed to load (check your connection)."; return; }
@@ -1188,17 +1208,19 @@ async function runBlood(buf, fileName){
       : `<tr><td colspan="5" style="color:var(--muted)">No "name value unit range" rows found. The agents would still read the raw text.</td></tr>`;
     $("#bl-pills").innerHTML = `<span class="pill g">${counts.Normal} normal</span><span class="pill r">${counts.Low} low</span><span class="pill r">${counts.High} high</span><span class="pill a">${counts.Limit} at limit</span>`;
     await sleep(150);
-    const query = "Give me a full analysis of my report: what is out of range, what to eat, and which exercise is safe.";
+    const query = ($("#bl-q").value || "").trim() || "Give me a full analysis of my report: what is out of range, what to eat, and which exercise is safe.";
     if (CONFIG.bloodApi) {
       stage(4,"","calling backend…");
-      $("#bl-agent").textContent = "Sent to the FastAPI backend. Four agents (doctor, abnormal findings, nutritionist, exercise coach) run one after another, paced to stay inside Groq's free token limit. This takes about 1 to 2 minutes.";
+      $("#bl-agent").textContent = blRouteFor($("#bl-q").value) === "all four agents"
+        ? "Sent to the FastAPI backend. Four agents (doctor, abnormal findings, nutritionist, exercise coach) run one after another, paced to stay inside Groq's free token limit. This takes about 1 to 2 minutes."
+        : "Sent to the FastAPI backend. Your question goes to " + blRouteFor($("#bl-q").value) + ". This usually takes 10 to 30 seconds.";
       const fd = new FormData(); fd.append("file", new Blob([buf],{type:"application/pdf"}), fileName); fd.append("query", query);
       try {
         const r = await fetch(CONFIG.bloodApi.replace(/\/$/,"") + "/analyze", {method:"POST", body:fd});
         const j = await r.json();
         if (!r.ok) { stage(4,"skip", r.status === 429 ? "daily limit reached" : "error " + r.status); $("#bl-agent").textContent = j.detail || JSON.stringify(j); return; }
         stage(4,"done", "agents finished");
-        const names = {doctor_report:"Doctor agent", abnormal_info:"Abnormal findings agent", nutrition_plan:"Nutritionist agent", exercise_routine:"Exercise coach agent"};
+        const names = {answer:"Doctor agent · your question", doctor_report:"Doctor agent", abnormal_info:"Abnormal findings agent", nutrition_plan:"Nutritionist agent", exercise_routine:"Exercise coach agent"};
         const linkify = t => esc(t).replace(/https?:\/\/[^\s<)]+/g, u => `<a href="${u}" target="_blank" rel="noopener" style="color:var(--accent)">${u}</a>`);
         $("#bl-agent").innerHTML = Object.keys(names).filter(k => j[k]).map(k => `<b style="color:var(--accent)">${names[k]}</b>\n${linkify(j[k])}`).join("\n\n");
       } catch(e) { stage(4,"skip","backend unreachable"); $("#bl-agent").textContent = "The backend didn't respond: " + (e.message||e); }
@@ -1212,6 +1234,17 @@ async function runBlood(buf, fileName){
   }
 }
 (function bloodInit(){
+  const qs = ["What is my haemoglobin range?","Is my platelet count okay?","What should I eat?","Which exercise is safe for me?","Which results are out of range?"];
+  $("#bl-chips").innerHTML = qs.map(q => `<button class="chip">${esc(q)}</button>`).join("");
+  const showRoute = () => { const q = $("#bl-q").value; $("#bl-route").textContent = (q.trim() ? "This question goes to " : "Empty question: ") + blRouteFor(q) + (blRouteFor(q)==="all four agents" ? " run (doctor, abnormal findings, nutritionist, exercise coach)." : "."); };
+  const ask = async () => {
+    if (blLast) return runBlood(blLast.buf.slice(0), blLast.fileName);
+    const r = await fetch("samples/report-2.pdf"); runBlood(await r.arrayBuffer(), "report-2.pdf");
+  };
+  $$("#bl-chips .chip").forEach(c => c.addEventListener("click", () => { $("#bl-q").value = c.textContent; showRoute(); ask(); }));
+  $("#bl-q").addEventListener("input", showRoute);
+  $("#bl-q").addEventListener("keydown", e => { if (e.key === "Enter") ask(); });
+  $("#bl-ask").addEventListener("click", ask);
   $$("[data-sample]").forEach(b => b.addEventListener("click", async () => {
     try {
       const r = await fetch(b.dataset.sample); if (!r.ok) throw new Error(r.status);
