@@ -650,7 +650,7 @@ footer{padding:44px 0 56px}
       <div class="proj-top">
         <div class="proj-left">
           <div class="ptitle"><span class="num">04</span><h3>Medical entity recognition</h3><span class="badge live"><span class="dot"></span>Live</span></div>
-          <p class="pitch">Paste a patient's post and watch my LLM pipeline and a biomedical transformer tag side effects, drugs, diseases and symptoms side by side. Then see how the same prediction scores F1 0.31 or 0.46 depending only on the grading rule.</p>
+          <p class="pitch">Paste a patient's post and watch my LLM pipeline and a biomedical transformer tag side effects, drugs, diseases and symptoms side by side. Then see how the same prediction scores F1 0.43 or 0.57 depending only on the grading rule.</p>
           <p class="stack">Live: Groq LLM → JSON spans → offset repair, policy filters, conflict resolution (task_2_.py) vs DistilBERT biomedical-ner-all. Plus CADEC strict and relaxed evaluation and SNOMED-CT linking.</p>
           <div class="plinks"><a class="tlink" href="#lab-ner">Open lab <span>→</span></a><a class="tlink muted" href="https://github.com/Anjalik112/Name-Entity-Recognization" target="_blank" rel="noopener">GitHub ↗</a></div>
         </div>
@@ -673,10 +673,11 @@ footer{padding:44px 0 56px}
           <div id="nl-out" class="mt"><p class="src">Pick an example or paste your own text, then click Extract entities.</p></div>
           <div class="pills" id="nl-pills"></div>
         </div>
-        <p class="lab-note"><b>Below, the evaluation:</b> the strict and relaxed matching rules from <span class="mono">task_3.py</span> and <span class="mono">task_5.py</span>, applied to the real gold and predicted spans for one CADEC post. The post text isn't public, so spans are drawn by character position. The linker uses <span class="mono">token_set_ratio</span> with the 60-point cutoff from <span class="mono">task_6.py</span>.</p>
+        <p class="lab-note"><b>Below, the evaluation:</b> the strict and relaxed matching rules from <span class="mono">task_3.py</span> and <span class="mono">task_5.py</span>, applied to the real gold and predicted spans for three CADEC posts (pick one). The post text isn't public, so spans are drawn by character position. The linker uses <span class="mono">token_set_ratio</span> with the 60-point cutoff from <span class="mono">task_6.py</span>.</p>
         <div class="row" style="justify-content:space-between">
           <div class="seg" id="ner-mode"><button data-m="strict" class="on">Strict: exact span + label</button><button data-m="relaxed">Relaxed: overlap + label</button></div>
-          <div class="legend"><span><i style="background:rgba(255,140,90,.12);border-color:#ff8c5a"></i>ADR</span><span><i style="background:rgba(110,168,255,.12);border-color:#6ea8ff"></i>Drug</span><span><i style="background:rgba(190,140,255,.12);border-color:#be8cff"></i>Symptom</span><span><i style="box-shadow:0 0 0 2px var(--accent);border-color:transparent"></i>matched</span><span><i style="border-style:dashed;border-color:var(--muted)"></i>unmatched</span></div>
+          <div class="seg" id="ner-post"></div>
+          <div class="legend"><span><i style="background:rgba(255,140,90,.12);border-color:#ff8c5a"></i>ADR</span><span><i style="background:rgba(110,168,255,.12);border-color:#6ea8ff"></i>Drug</span><span><i style="background:rgba(29,233,165,.10);border-color:#1de9a5"></i>Disease</span><span><i style="background:rgba(190,140,255,.12);border-color:#be8cff"></i>Symptom</span><span><i style="box-shadow:0 0 0 2px var(--accent);border-color:transparent"></i>matched</span><span><i style="border-style:dashed;border-color:var(--muted)"></i>unmatched</span></div>
         </div>
         <div class="panel mt">
           <div class="tracks" id="ner-tracks"></div>
@@ -1362,9 +1363,21 @@ async function runBlood(buf, fileName){
 /* =========================================================
    04 · NER  (spans from task_3 notebook output; rules from task_3 / task_5)
    ========================================================= */
-const GOLD = [["ADR",112,133,"severe vaginal cramps"],["ADR",260,266,"cramps"],["ADR",420,426,"cramps"],["Drug",268,275,"pamprin"],["Symptom",378,387,"sore knee"],["Symptom",486,490,"knee"],["Symptom",491,495,"pain"],["Symptom",496,508,"inflammation"]];
-const PRED = [["ADR",119,133,"vaginal cramps"],["ADR",142,150,"bleeding"],["ADR",486,508,"knee pain/inflammation"],["Drug",268,275,"pamprin"],["Symptom",378,387,"sore knee"]];
-const X0 = 100, X1 = 520;
+// Real gold (CADEC original/) and predicted (repo predicted/) spans, parsed like task_3.parse_ann
+const NER_POSTS = {"ARTHROTEC.1": {"len": 484, "gold": [["ADR", 9, 19, "bit drowsy"], ["ADR", 29, 50, "little blurred vision"], ["ADR", 62, 78, "gastric problems"], ["Drug", 93, 102, "Arthrotec"], ["Disease", 179, 188, "arthritis"], ["Symptom", 260, 265, "agony"], ["Symptom", 412, 417, "pains"], ["ADR", 437, 453, "feel a bit weird"]], "pred": [["ADR", 29, 50, "little blurred vision"], ["ADR", 62, 78, "gastric problems"], ["Drug", 93, 105, "Arthrotec 50"], ["Drug", 179, 196, "arthritis getting"], ["Symptom", 260, 265, "agony"], ["Symptom", 448, 453, "weird"]]}, "LIPITOR.1": {"len": 323, "gold": [["ADR", 0, 11, "Muscle pain"], ["ADR", 13, 23, "leg cramps"], ["ADR", 25, 32, "fatigue"], ["ADR", 34, 43, "irritable"], ["ADR", 45, 57, "pain in feet"], ["ADR", 59, 69, "neuropathy"]], "pred": [["ADR", 0, 11, "Muscle pain"], ["ADR", 13, 23, "leg cramps"], ["ADR", 25, 32, "fatigue"], ["ADR", 34, 43, "irritable"], ["ADR", 45, 57, "pain in feet"], ["ADR", 59, 70, "neuropathy."], ["ADR", 277, 289, "side-effects"]]}, "VOLTAREN-XR.1": {"len": 257, "gold": [["ADR", 0, 9, "dizziness"], ["ADR", 10, 17, "vertigo"], ["ADR", 19, 32, "altered taste"], ["ADR", 34, 37, "gas"], ["ADR", 46, 66, "blisters in my mouth"], ["ADR", 68, 79, "itchy scalp"], ["ADR", 226, 233, "vertigo"]], "pred": [["ADR", 0, 9, "dizziness"], ["ADR", 10, 17, "vertigo"], ["ADR", 19, 32, "altered taste"], ["ADR", 34, 37, "gas"], ["ADR", 39, 66, "little blisters in my mouth"], ["ADR", 68, 79, "itchy scalp"]]}};
+const NER_POST_INFO = {
+  "ARTHROTEC.1": {name:"Arthrotec · drowsy, blurred vision",
+    strict:`Strict credits <b>little blurred vision</b>, <b>gastric problems</b> and <b>agony</b>. "Arthrotec 50" and "arthritis getting" lose credit for one extra word, and "weird" for missing "feel a bit". The model also missed "bit drowsy" and "pains".`,
+    relaxed:`Relaxed credits "Arthrotec 50" for overlapping "Arthrotec". "arthritis getting" still misses: the model said Drug, the annotators said Disease. "weird" is labelled Symptom instead of ADR. The label still has to match.`},
+  "LIPITOR.1": {name:"Lipitor · muscle pain, leg cramps",
+    strict:`Strict credits five of six side effects. "neuropathy." misses only because the span includes the full stop. "side-effects" is a false positive: the word itself isn't a side effect.`,
+    relaxed:`Relaxed credits "neuropathy." for overlapping "neuropathy", so recall reaches 1.0. "side-effects" is still a false positive, so precision stays below 1.`},
+  "VOLTAREN-XR.1": {name:"Voltaren XR · dizziness, vertigo",
+    strict:`Strict credits five side effects. "little blisters in my mouth" is penalised for one extra word, and the second mention of "vertigo" was missed.`,
+    relaxed:`Relaxed credits "little blisters in my mouth" for overlapping the gold span, so precision reaches 1.0. The missed second "vertigo" is still a false negative.`}
+};
+let nerPost = "ARTHROTEC.1";
+let GOLD = NER_POSTS[nerPost].gold, PRED = NER_POSTS[nerPost].pred;
 let nerMode = "strict";
 function nerMatch(mode){
   const usedG = new Set(), pairs = [];
@@ -1376,7 +1389,7 @@ function nerMatch(mode){
 }
 function nerRender(){
   const {pairs, usedG, usedP} = nerMatch(nerMode);
-  const W = 900, px = c => (c - X0) / (X1 - X0) * W;
+  const X0 = 0, X1 = NER_POSTS[nerPost].len, W = 900, px = c => (c - X0) / (X1 - X0) * W;
   const lane = (arr, used, name) => {
     // greedy sub-rows so labels never overlap
     const ends = []; let html = "";
@@ -1388,16 +1401,16 @@ function nerRender(){
     });
     return `<div class="track" style="height:${30 + ends.length*31}px"><span class="lbl">${name}</span>${html}</div>`;
   };
-  $("#ner-tracks").innerHTML = `<div class="inner">` + lane(GOLD, usedG, "gold (CADEC annotation)") + lane(PRED, usedP, "predicted") + `<div class="axis" style="width:${W}px"><span>char 100</span><span>200</span><span>300</span><span>400</span><span>520</span></div></div>`;
+  $("#ner-tracks").innerHTML = `<div class="inner">` + lane(GOLD, usedG, "gold (CADEC annotation)") + lane(PRED, usedP, "predicted") + `<div class="axis" style="width:${W}px">${[0,.25,.5,.75,1].map(f=>`<span>${f===0?"char ":""}${Math.round(X1*f)}</span>`).join("")}</div></div>`;
   const tp = pairs.length, fp = PRED.length - tp, fn = GOLD.length - tp;
   const P = tp/(tp+fp), R = tp/(tp+fn), F = P+R ? 2*P*R/(P+R) : 0;
   $("#ner-metrics").innerHTML = [["TP",tp],["FP",fp],["FN",fn],["precision",P.toFixed(2)],["recall",R.toFixed(2)],["F1",F.toFixed(2)]].map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join("");
-  $("#ner-explain").innerHTML = nerMode === "strict"
-    ? `Strict gives only <b>pamprin</b> and <b>sore knee</b> credit. "vaginal cramps" is penalised for missing one word. This matches the notebook's output: P 0.40, R 0.25, F1 0.31.`
-    : `Relaxed gives "vaginal cramps" credit for overlapping the gold span. "knee pain/inflammation" still misses: it overlaps three gold spans but has the wrong label (ADR vs Symptom). The label still has to match.`;
+  $("#ner-explain").innerHTML = NER_POST_INFO[nerPost][nerMode] + ` <span class="mono">${nerPost}</span>`;
 }
 (function nerInit(){
   $$("#ner-mode button").forEach(b => b.addEventListener("click", () => { $$("#ner-mode button").forEach(x=>x.classList.remove("on")); b.classList.add("on"); nerMode = b.dataset.m; nerRender(); }));
+  $("#ner-post").innerHTML = Object.keys(NER_POSTS).map(k => `<button data-p="${k}" class="${k===nerPost?"on":""}">${esc(NER_POST_INFO[k].name)}</button>`).join("");
+  $$("#ner-post button").forEach(b => b.addEventListener("click", () => { $$("#ner-post button").forEach(x=>x.classList.remove("on")); b.classList.add("on"); nerPost = b.dataset.p; GOLD = NER_POSTS[nerPost].gold; PRED = NER_POSTS[nerPost].pred; nerRender(); }));
   nerRender();
   const micro = [["ADR",.5238,.2941,.3767,187],["Drug",.5938,.4634,.5205,41],["Disease",.36,.8182,.5,11],["Symptom",.0405,.0682,.0508,44],["All labels",.3644,.3039,.3314,283]];
   $("#ner-micro").innerHTML = micro.map(([l,p,r,f,g]) => `<tr><td>${l==="All labels"?"<b>all labels</b>":l}</td><td class="n">${p.toFixed(2)}</td><td class="n">${r.toFixed(2)}</td><td class="n">${l==="Symptom"?`<span style="color:var(--bad)">${f.toFixed(2)}</span>`:f.toFixed(2)}</td><td class="n">${g}</td></tr>`).join("");
