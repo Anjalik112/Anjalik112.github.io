@@ -496,11 +496,66 @@ footer{padding:44px 0 56px}
     <h2 class="stitle">Systems, running right now</h2>
     <p class="ssub">Each one takes about a minute to understand and longer to break. Start with the first.</p>
 
-    <!-- 01 GATEWAY -->
+    <!-- 01 FRAUDSHIELD -->
+    <article class="proj" id="p-fraud">
+      <div class="proj-top">
+        <div class="proj-left">
+          <div class="ptitle"><span class="num">01</span><h3>FraudShield: scams, laundering rings and an AI investigator</h3><span class="badge live"><span class="dot"></span>Live</span></div>
+          <p class="pitch">Paste a suspicious SMS and a fine-tuned Indian-language model tells you if it's a scam. Then pick a money-laundering case found by a graph model and watch an AI agent investigate it, cite its evidence and recommend a suspicious-activity report.</p>
+          <p class="stack">Live: MuRIL fine-tuned on English, Hinglish and Hindi SMS, with an LLM only for risky messages · XGBoost with 26 graph features on 5M bank transfers · LangGraph agent with 6 tools, a citation verifier and human approval. FastAPI on Hugging Face, Groq.</p>
+          <div class="plinks"><a class="tlink" href="#lab-fraud">Open lab <span>→</span></a><a class="tlink muted" href="https://github.com/Anjalik112/fraudshield" target="_blank" rel="noopener">GitHub ↗</a></div>
+        </div>
+        <div class="proj-right">
+          <div class="qwrap">
+            <div class="claim-label">Proves this line on the résumé</div>
+            <p class="quote">“Built FraudShield, an end-to-end fraud system: a leakage-checked XGBoost fraud model (PaySim), a MuRIL scam-SMS classifier with a calibrated LLM cascade (every scam in a 61-message test set caught at 2% of the LLM-only cost), graph features that raised laundering PR-AUC from 0.05 to 0.47 on 5M transfers, and a LangGraph investigator agent with a citation verifier, evaluated against rule and single-prompt baselines.”</p>
+            <div class="qsrc">Personal project · Fraud and AML</div>
+          </div>
+        </div>
+      </div>
+      <div class="lab" id="lab-fraud">
+        <div class="incident"><div class="claim-label">What went wrong</div><p class="broke"><b>The first fraud model scored a perfect 1.000, and it was wrong.</b> PaySim writes the balances of fraud rows differently, so the model was reading the label off the bookkeeping. With those features removed it scores 0.994. Later, the investigator agent's first version answered "monitor" to almost everything, and once it had base rates it simply agreed with a one-line rule on all 8 test cases. Both results are below, as they happened.</p></div>
+
+        <div class="panel" style="margin-bottom:14px">
+          <h4>Live · is this SMS a scam?</h4>
+          <p class="src" style="margin:0 0 10px">Runs on my server: MuRIL (<span class="mono">google/muril-base-cased</span>) fine-tuned on 2,918 messages in 11 classes, with temperature scaling. If it says normal or promo but the message has a link or phone number, <span class="mono">gpt-oss-120b</span> double-checks it (the risk rule). The examples are written in the style of Indian SMS.</p>
+          <textarea id="fs-sms" rows="3" style="width:100%"></textarea>
+          <div class="row" style="margin-top:8px"><div class="chips" id="fs-sms-chips" style="flex:1;margin:0"></div><button class="btn small primary" id="fs-sms-run">Check message</button></div>
+          <div id="fs-sms-out" class="mt"><p class="src">Pick an example or paste a message, then click Check message.</p></div>
+        </div>
+
+        <div class="panel" style="margin-bottom:14px">
+          <h4>Live · investigate a money-laundering case</h4>
+          <p class="src" style="margin:0 0 10px">Cases come from the graph model's alerts on 9–10 Sep in IBM's AMLworld data (synthetic bank transfers). Pick one: the facts load instantly. Then read the agent's saved report, or run the agent live and watch each tool call (about 1 minute, because of Groq's free tier).</p>
+          <div class="chips" id="fs-cases" style="margin:0 0 10px"></div>
+          <div id="fs-case"><p class="src">Loading cases…</p></div>
+        </div>
+
+        <div class="grid2">
+          <div class="panel"><h4>Laundering detection · test days, 862,792 transfers</h4>
+            <div class="scroll"><table class="t"><thead><tr><th>XGBoost features</th><th class="n">PR-AUC</th><th class="n">F1</th><th class="n">top 500 real</th></tr></thead><tbody>
+              <tr><td>transaction only</td><td class="n">0.051</td><td class="n">0.109</td><td class="n">79</td></tr>
+              <tr><td>+ 18 graph features</td><td class="n">0.267</td><td class="n">0.335</td><td class="n">217</td></tr>
+              <tr><td><b>+ 26 graph features</b></td><td class="n"><b>0.468</b></td><td class="n"><b>0.472</b></td><td class="n"><b>347</b></td></tr>
+            </tbody></table></div>
+            <p class="src">Graph features are computed only from earlier transfers, and the last days of the file were dropped because the simulator closes its laundering schemes there. Alerts joined into a case are 91% laundering; lone alerts 21%.</p></div>
+          <div class="panel"><h4>Investigator evaluation · 8 balanced cases</h4>
+            <div class="scroll"><table class="t"><thead><tr><th></th><th class="n">rule</th><th class="n">1 prompt</th><th class="n">agent</th></tr></thead><tbody>
+              <tr><td>correct decisions</td><td class="n">5/8</td><td class="n">4/8</td><td class="n">5/8</td></tr>
+              <tr><td>innocent rings closed</td><td class="n">0/2</td><td class="n">0/2</td><td class="n">0/2</td></tr>
+              <tr><td>invented citations</td><td class="n">–</td><td class="n">0</td><td class="n">0</td></tr>
+              <tr><td>cost per case</td><td class="n">0</td><td class="n">$0.001</td><td class="n">$0.002</td></tr>
+            </tbody></table></div>
+            <p class="src">The agent's decisions matched the rule on every case: once it knew the base rate, it anchored on it. What it adds is the cited report. Next step: a calibrated model that turns the agent's findings into the decision.</p></div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 02 GATEWAY -->
     <article class="proj" id="p-gateway">
       <div class="proj-top">
         <div class="proj-left">
-          <div class="ptitle"><span class="num">01</span><h3>Cost-aware LLM gateway</h3><span class="badge live"><span class="dot"></span>Live</span></div>
+          <div class="ptitle"><span class="num">02</span><h3>Cost-aware LLM gateway</h3><span class="badge live"><span class="dot"></span>Live</span></div>
           <p class="pitch">Send a prompt and watch it go to the cheapest model that can answer it, fall back when a provider goes down, then come back from cache for $0.</p>
           <p class="stack">Prompt tiering → model routing → provider fallback → Redis cache → daily budget. Real eval numbers, chaos switches.</p>
           <div class="plinks"><a class="tlink" href="#lab-gateway">Open lab <span>→</span></a><a class="tlink muted" href="https://github.com/Anjalik112/llm-cost-gateway" target="_blank" rel="noopener">GitHub ↗</a></div>
@@ -544,11 +599,11 @@ footer{padding:44px 0 56px}
       </div>
     </article>
 
-    <!-- 02 MCP -->
+    <!-- 03 MCP -->
     <article class="proj" id="p-mcp">
       <div class="proj-top">
         <div class="proj-left">
-          <div class="ptitle"><span class="num">02</span><h3>MCP agent + RAG server</h3><span class="badge live"><span class="dot"></span>Live</span></div>
+          <div class="ptitle"><span class="num">03</span><h3>MCP agent + RAG server</h3><span class="badge live"><span class="dot"></span>Live</span></div>
           <p class="pitch">Ask the live agent anything and watch it pick an MCP server: my RAG server for the company handbook, DuckDuckGo for live web facts, or a weather server for forecasts. Every tool call, its arguments and its result are shown.</p>
           <p class="stack">question → agent (OpenAI Agents SDK, Groq) → picks docs-rag · DuckDuckGo · weather MCP tools over stdio → grounded answer with sources. Plus an in-browser view of how the RAG server chunks and ranks a document.</p>
           <div class="plinks"><a class="tlink" href="#lab-mcp">Open lab <span>→</span></a><a class="tlink muted" href="https://github.com/Anjalik112/mcp-browser-agent" target="_blank" rel="noopener">GitHub ↗</a></div>
@@ -597,11 +652,11 @@ footer{padding:44px 0 56px}
       </div>
     </article>
 
-    <!-- 03 BLOOD -->
+    <!-- 04 BLOOD -->
     <article class="proj" id="p-blood">
       <div class="proj-top">
         <div class="proj-left">
-          <div class="ptitle"><span class="num">03</span><h3>Blood report analyzer</h3><span class="badge live"><span class="dot"></span>Live</span></div>
+          <div class="ptitle"><span class="num">04</span><h3>Blood report analyzer</h3><span class="badge live"><span class="dot"></span>Live</span></div>
           <p class="pitch">Drop in a lab report PDF and watch it get read and checked against every reference range, then four AI agents (a doctor, an abnormal-findings specialist, a nutritionist and an exercise coach) each give their part of the analysis.</p>
           <p class="stack">PDF → results parsed and flagged in code → 4 CrewAI agents: doctor, abnormal findings, nutritionist, exercise coach. Sample reports included.</p>
           <div class="plinks"><a class="tlink" href="#lab-blood">Open lab <span>→</span></a><a class="tlink muted" href="https://github.com/Anjalik112/Blood-test-report" target="_blank" rel="noopener">GitHub ↗</a></div>
@@ -646,11 +701,11 @@ footer{padding:44px 0 56px}
       </div>
     </article>
 
-    <!-- 04 NER -->
+    <!-- 05 NER -->
     <article class="proj" id="p-ner">
       <div class="proj-top">
         <div class="proj-left">
-          <div class="ptitle"><span class="num">04</span><h3>Medical entity recognition</h3><span class="badge live"><span class="dot"></span>Live</span></div>
+          <div class="ptitle"><span class="num">05</span><h3>Medical entity recognition</h3><span class="badge live"><span class="dot"></span>Live</span></div>
           <p class="pitch">Paste a patient's post and watch my LLM pipeline and a biomedical transformer tag side effects, drugs, diseases and symptoms side by side. Then see how the same prediction scores F1 0.43 or 0.57 depending only on the grading rule.</p>
           <p class="stack">Live: Groq LLM → JSON spans → offset repair, policy filters, conflict resolution (task_2_.py) vs DistilBERT biomedical-ner-all. Plus CADEC strict and relaxed evaluation and SNOMED-CT linking.</p>
           <div class="plinks"><a class="tlink" href="#lab-ner">Open lab <span>→</span></a><a class="tlink muted" href="https://github.com/Anjalik112/Name-Entity-Recognization" target="_blank" rel="noopener">GitHub ↗</a></div>
@@ -693,61 +748,6 @@ footer{padding:44px 0 56px}
             <div class="scroll mt"><table class="t"><thead><tr><th>SNOMED code</th><th>concept</th><th class="n">score</th></tr></thead><tbody id="ln-out"></tbody></table></div>
             <p class="src" id="ln-note">Catalog: the 7 concepts annotated in post ARTHROTEC.6.</p>
           </div>
-        </div>
-      </div>
-    </article>
-
-    <!-- 05 FRAUDSHIELD -->
-    <article class="proj" id="p-fraud">
-      <div class="proj-top">
-        <div class="proj-left">
-          <div class="ptitle"><span class="num">05</span><h3>FraudShield: scams, laundering rings and an AI investigator</h3><span class="badge live"><span class="dot"></span>Live</span></div>
-          <p class="pitch">Paste a suspicious SMS and a fine-tuned Indian-language model tells you if it's a scam. Then pick a money-laundering case found by a graph model and watch an AI agent investigate it, cite its evidence and recommend a suspicious-activity report.</p>
-          <p class="stack">Live: MuRIL fine-tuned on English, Hinglish and Hindi SMS, with an LLM only for risky messages · XGBoost with 26 graph features on 5M bank transfers · LangGraph agent with 6 tools, a citation verifier and human approval. FastAPI on Hugging Face, Groq.</p>
-          <div class="plinks"><a class="tlink" href="#lab-fraud">Open lab <span>→</span></a><a class="tlink muted" href="https://github.com/Anjalik112/fraudshield" target="_blank" rel="noopener">GitHub ↗</a></div>
-        </div>
-        <div class="proj-right">
-          <div class="qwrap">
-            <div class="claim-label">Proves this line on the résumé</div>
-            <p class="quote">“Built FraudShield, an end-to-end fraud system: a leakage-checked XGBoost fraud model (PaySim), a MuRIL scam-SMS classifier with a calibrated LLM cascade (every scam in a 61-message test set caught at 2% of the LLM-only cost), graph features that raised laundering PR-AUC from 0.05 to 0.47 on 5M transfers, and a LangGraph investigator agent with a citation verifier, evaluated against rule and single-prompt baselines.”</p>
-            <div class="qsrc">Personal project · Fraud and AML</div>
-          </div>
-        </div>
-      </div>
-      <div class="lab" id="lab-fraud">
-        <div class="incident"><div class="claim-label">What went wrong</div><p class="broke"><b>The first fraud model scored a perfect 1.000, and it was wrong.</b> PaySim writes the balances of fraud rows differently, so the model was reading the label off the bookkeeping. With those features removed it scores 0.994. Later, the investigator agent's first version answered "monitor" to almost everything, and once it had base rates it simply agreed with a one-line rule on all 8 test cases. Both results are below, as they happened.</p></div>
-
-        <div class="panel" style="margin-bottom:14px">
-          <h4>Live · is this SMS a scam?</h4>
-          <p class="src" style="margin:0 0 10px">Runs on my server: MuRIL (<span class="mono">google/muril-base-cased</span>) fine-tuned on 2,918 messages in 11 classes, with temperature scaling. If it says normal or promo but the message has a link or phone number, <span class="mono">gpt-oss-120b</span> double-checks it (the risk rule). The examples are written in the style of Indian SMS.</p>
-          <textarea id="fs-sms" rows="3" style="width:100%"></textarea>
-          <div class="row" style="margin-top:8px"><div class="chips" id="fs-sms-chips" style="flex:1;margin:0"></div><button class="btn small primary" id="fs-sms-run">Check message</button></div>
-          <div id="fs-sms-out" class="mt"><p class="src">Pick an example or paste a message, then click Check message.</p></div>
-        </div>
-
-        <div class="panel" style="margin-bottom:14px">
-          <h4>Live · investigate a money-laundering case</h4>
-          <p class="src" style="margin:0 0 10px">Cases come from the graph model's alerts on 9–10 Sep in IBM's AMLworld data (synthetic bank transfers). Pick one: the facts load instantly. Then read the agent's saved report, or run the agent live and watch each tool call (about 1 minute, because of Groq's free tier).</p>
-          <div class="chips" id="fs-cases" style="margin:0 0 10px"></div>
-          <div id="fs-case"><p class="src">Loading cases…</p></div>
-        </div>
-
-        <div class="grid2">
-          <div class="panel"><h4>Laundering detection · test days, 862,792 transfers</h4>
-            <div class="scroll"><table class="t"><thead><tr><th>XGBoost features</th><th class="n">PR-AUC</th><th class="n">F1</th><th class="n">top 500 real</th></tr></thead><tbody>
-              <tr><td>transaction only</td><td class="n">0.051</td><td class="n">0.109</td><td class="n">79</td></tr>
-              <tr><td>+ 18 graph features</td><td class="n">0.267</td><td class="n">0.335</td><td class="n">217</td></tr>
-              <tr><td><b>+ 26 graph features</b></td><td class="n"><b>0.468</b></td><td class="n"><b>0.472</b></td><td class="n"><b>347</b></td></tr>
-            </tbody></table></div>
-            <p class="src">Graph features are computed only from earlier transfers, and the last days of the file were dropped because the simulator closes its laundering schemes there. Alerts joined into a case are 91% laundering; lone alerts 21%.</p></div>
-          <div class="panel"><h4>Investigator evaluation · 8 balanced cases</h4>
-            <div class="scroll"><table class="t"><thead><tr><th></th><th class="n">rule</th><th class="n">1 prompt</th><th class="n">agent</th></tr></thead><tbody>
-              <tr><td>correct decisions</td><td class="n">5/8</td><td class="n">4/8</td><td class="n">5/8</td></tr>
-              <tr><td>innocent rings closed</td><td class="n">0/2</td><td class="n">0/2</td><td class="n">0/2</td></tr>
-              <tr><td>invented citations</td><td class="n">–</td><td class="n">0</td><td class="n">0</td></tr>
-              <tr><td>cost per case</td><td class="n">0</td><td class="n">$0.001</td><td class="n">$0.002</td></tr>
-            </tbody></table></div>
-            <p class="src">The agent's decisions matched the rule on every case: once it knew the base rate, it anchored on it. What it adds is the cited report. Next step: a calibrated model that turns the agent's findings into the decision.</p></div>
         </div>
       </div>
     </article>
@@ -875,7 +875,7 @@ const now = () => performance.now();
 if (CONFIG.linkedin) $("#li-link").href = CONFIG.linkedin; else $("#li-link").classList.add("hidden");
 
 /* lab pages: each lab opens as its own view (#lab-gateway, #lab-mcp, ...) */
-const LABS = ["lab-gateway","lab-mcp","lab-blood","lab-ner","lab-fraud"];
+const LABS = ["lab-fraud","lab-gateway","lab-mcp","lab-blood","lab-ner"];
 const CARD = {"lab-gateway":"p-gateway","lab-mcp":"p-mcp","lab-blood":"p-blood","lab-ner":"p-ner","lab-fraud":"p-fraud"};
 (function labRouter(){
   const slot = $("#labslot");
