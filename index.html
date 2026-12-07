@@ -450,7 +450,7 @@ footer{padding:44px 0 56px}
 <header class="hero wrap" id="top">
   <div class="eyebrow"><span class="dot"></span>&nbsp; AI Engineer · Mumbai, India</div>
   <h1>I build LLM systems, <em>then I measure them.</em></h1>
-  <p class="lead">Two years of shipping AI to production: a multilingual speech and translation pipeline at EG Allied, and now sensor-data software at Insightsilica. On the side I build LLM infrastructure: a cost-aware gateway, MCP agents, RAG, and medical NLP. Every project below has a demo you can run in this tab.</p>
+  <p class="lead">Two years of shipping AI to production: a multilingual speech and translation pipeline at EG Allied, and now sensor-data software at Insightsilica. On the side I build AI systems end to end: fraud detection with an investigator agent, a cost-aware LLM gateway, MCP agents, RAG, and medical NLP. Every project below has a demo you can run in this tab.</p>
   <div class="btns">
     <a class="btn primary" href="#projects">Try the demos</a>
     <a class="btn" href="resume.pdf" target="_blank" rel="noopener">Résumé (PDF)</a>
@@ -752,24 +752,6 @@ footer{padding:44px 0 56px}
       </div>
     </article>
 
-    <!-- 06 KNOWLEDGE ASSISTANT -->
-    <article class="proj" id="p-ka">
-      <div class="proj-top">
-        <div class="proj-left">
-          <div class="ptitle"><span class="num">06</span><h3>Agentic RAG knowledge assistant</h3><span class="badge wip">In progress</span></div>
-          <p class="pitch">A full-stack assistant that answers only from the documents you upload, cites every claim, and asks a clarifying question when a request is ambiguous.</p>
-          <p class="stack">route → clarify / retrieve → answer. BM25 + vector retrieval. RAGAS evaluation: faithfulness, relevancy, context precision.</p>
-          <div class="plinks"><span class="tlink off">Demo after first release</span><a class="tlink muted" href="https://github.com/Anjalik112/ai-knowledge-assistant" target="_blank" rel="noopener">GitHub ↗</a></div>
-        </div>
-        <div class="proj-right">
-          <div class="qwrap">
-            <div class="claim-label">Proves this line on the résumé</div>
-            <p class="quote">“Designing a full-stack agentic RAG assistant (FastAPI; POST /documents, GET /documents, POST /chat) with an evaluation plan written before the code: about 20 question–answer pairs scored with RAGAS, comparing chunk size 400 vs 800 and top-k 3 vs 5.”</p>
-            <div class="qsrc">Personal project · Spec written, building now</div>
-          </div>
-        </div>
-      </div>
-      </article>
   </div>
 </section>
 
@@ -788,6 +770,7 @@ footer{padding:44px 0 56px}
             <li>Desktop application: PySide6 app for semiconductor wafer temperature monitoring, covering sensor calibration, recipe and job management, and a job queue.</li>
             <li>Analysis tools: Range Analysis and Interpolated Range Analysis with two-pin time windows, rectangle and circle area selection, and per-sensor statistics from one shared statistics module.</li>
             <li>Visualization: Time Series and Wafer Map views with playback and live statistics; JSON export/import so recipes and jobs move between machines.</li>
+            <li>In-app assistant: built a RAG system over the software so users can ask any question about the platform and get an answer from its own documentation.</li>
           </ul>
         </div>
         <div class="tjob">
