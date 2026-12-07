@@ -5,7 +5,7 @@
 <meta name="color-scheme" content="dark">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Anjali Kulkarni · AI Engineer</title>
-<meta name="description" content="AI engineer in Mumbai. LLM gateways, MCP agents, RAG and medical NLP, each with a demo you can run in the browser.">
+<meta name="description" content="AI engineer in Mumbai. LLM gateways, MCP agents, RAG, medical NLP and fraud detection, each with a demo you can run in the browser.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
@@ -257,6 +257,7 @@ nav .links a:hover{color:var(--accent)}
 textarea,input[type=text],input[type=number]{background:var(--card2);border-color:var(--line);color:var(--ink)}
 textarea:focus,input:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
 .chip{background:var(--card2);border-color:var(--line);color:var(--ink2)}
+.chip.on{border-color:var(--accent-line);color:var(--accent);background:var(--accent-soft)}
 .chip:hover{border-color:var(--accent);color:var(--accent)}
 .switch{background:#2a3038}
 .switch:before{background:#cfd4da}
@@ -696,11 +697,66 @@ footer{padding:44px 0 56px}
       </div>
     </article>
 
-    <!-- 05 KNOWLEDGE ASSISTANT -->
+    <!-- 05 FRAUDSHIELD -->
+    <article class="proj" id="p-fraud">
+      <div class="proj-top">
+        <div class="proj-left">
+          <div class="ptitle"><span class="num">05</span><h3>FraudShield: scams, laundering rings and an AI investigator</h3><span class="badge live"><span class="dot"></span>Live</span></div>
+          <p class="pitch">Paste a suspicious SMS and a fine-tuned Indian-language model tells you if it's a scam. Then pick a money-laundering case found by a graph model and watch an AI agent investigate it, cite its evidence and recommend a suspicious-activity report.</p>
+          <p class="stack">Live: MuRIL fine-tuned on English, Hinglish and Hindi SMS, with an LLM only for risky messages · XGBoost with 26 graph features on 5M bank transfers · LangGraph agent with 6 tools, a citation verifier and human approval. FastAPI on Hugging Face, Groq.</p>
+          <div class="plinks"><a class="tlink" href="#lab-fraud">Open lab <span>→</span></a><a class="tlink muted" href="https://github.com/Anjalik112/fraudshield" target="_blank" rel="noopener">GitHub ↗</a></div>
+        </div>
+        <div class="proj-right">
+          <div class="qwrap">
+            <div class="claim-label">Proves this line on the résumé</div>
+            <p class="quote">“Built FraudShield, an end-to-end fraud system: a leakage-checked XGBoost fraud model (PaySim), a MuRIL scam-SMS classifier with a calibrated LLM cascade (every scam in a 61-message test set caught at 2% of the LLM-only cost), graph features that raised laundering PR-AUC from 0.05 to 0.47 on 5M transfers, and a LangGraph investigator agent with a citation verifier, evaluated against rule and single-prompt baselines.”</p>
+            <div class="qsrc">Personal project · Fraud and AML</div>
+          </div>
+        </div>
+      </div>
+      <div class="lab" id="lab-fraud">
+        <div class="incident"><div class="claim-label">What went wrong</div><p class="broke"><b>The first fraud model scored a perfect 1.000, and it was wrong.</b> PaySim writes the balances of fraud rows differently, so the model was reading the label off the bookkeeping. With those features removed it scores 0.994. Later, the investigator agent's first version answered "monitor" to almost everything, and once it had base rates it simply agreed with a one-line rule on all 8 test cases. Both results are below, as they happened.</p></div>
+
+        <div class="panel" style="margin-bottom:14px">
+          <h4>Live · is this SMS a scam?</h4>
+          <p class="src" style="margin:0 0 10px">Runs on my server: MuRIL (<span class="mono">google/muril-base-cased</span>) fine-tuned on 2,918 messages in 11 classes, with temperature scaling. If it says normal or promo but the message has a link or phone number, <span class="mono">gpt-oss-120b</span> double-checks it (the risk rule). The examples are written in the style of Indian SMS.</p>
+          <textarea id="fs-sms" rows="3" style="width:100%"></textarea>
+          <div class="row" style="margin-top:8px"><div class="chips" id="fs-sms-chips" style="flex:1;margin:0"></div><button class="btn small primary" id="fs-sms-run">Check message</button></div>
+          <div id="fs-sms-out" class="mt"><p class="src">Pick an example or paste a message, then click Check message.</p></div>
+        </div>
+
+        <div class="panel" style="margin-bottom:14px">
+          <h4>Live · investigate a money-laundering case</h4>
+          <p class="src" style="margin:0 0 10px">Cases come from the graph model's alerts on 9–10 Sep in IBM's AMLworld data (synthetic bank transfers). Pick one: the facts load instantly. Then read the agent's saved report, or run the agent live and watch each tool call (about 1 minute, because of Groq's free tier).</p>
+          <div class="chips" id="fs-cases" style="margin:0 0 10px"></div>
+          <div id="fs-case"><p class="src">Loading cases…</p></div>
+        </div>
+
+        <div class="grid2">
+          <div class="panel"><h4>Laundering detection · test days, 862,792 transfers</h4>
+            <div class="scroll"><table class="t"><thead><tr><th>XGBoost features</th><th class="n">PR-AUC</th><th class="n">F1</th><th class="n">top 500 real</th></tr></thead><tbody>
+              <tr><td>transaction only</td><td class="n">0.051</td><td class="n">0.109</td><td class="n">79</td></tr>
+              <tr><td>+ 18 graph features</td><td class="n">0.267</td><td class="n">0.335</td><td class="n">217</td></tr>
+              <tr><td><b>+ 26 graph features</b></td><td class="n"><b>0.468</b></td><td class="n"><b>0.472</b></td><td class="n"><b>347</b></td></tr>
+            </tbody></table></div>
+            <p class="src">Graph features are computed only from earlier transfers, and the last days of the file were dropped because the simulator closes its laundering schemes there. Alerts joined into a case are 91% laundering; lone alerts 21%.</p></div>
+          <div class="panel"><h4>Investigator evaluation · 8 balanced cases</h4>
+            <div class="scroll"><table class="t"><thead><tr><th></th><th class="n">rule</th><th class="n">1 prompt</th><th class="n">agent</th></tr></thead><tbody>
+              <tr><td>correct decisions</td><td class="n">5/8</td><td class="n">4/8</td><td class="n">5/8</td></tr>
+              <tr><td>innocent rings closed</td><td class="n">0/2</td><td class="n">0/2</td><td class="n">0/2</td></tr>
+              <tr><td>invented citations</td><td class="n">–</td><td class="n">0</td><td class="n">0</td></tr>
+              <tr><td>cost per case</td><td class="n">0</td><td class="n">$0.001</td><td class="n">$0.002</td></tr>
+            </tbody></table></div>
+            <p class="src">The agent's decisions matched the rule on every case: once it knew the base rate, it anchored on it. What it adds is the cited report. Next step: a calibrated model that turns the agent's findings into the decision.</p></div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 06 KNOWLEDGE ASSISTANT -->
     <article class="proj" id="p-ka">
       <div class="proj-top">
         <div class="proj-left">
-          <div class="ptitle"><span class="num">05</span><h3>Agentic RAG knowledge assistant</h3><span class="badge wip">In progress</span></div>
+          <div class="ptitle"><span class="num">06</span><h3>Agentic RAG knowledge assistant</h3><span class="badge wip">In progress</span></div>
           <p class="pitch">A full-stack assistant that answers only from the documents you upload, cites every claim, and asks a clarifying question when a request is ambiguous.</p>
           <p class="stack">route → clarify / retrieve → answer. BM25 + vector retrieval. RAGAS evaluation: faithfulness, relevancy, context precision.</p>
           <div class="plinks"><span class="tlink off">Demo after first release</span><a class="tlink muted" href="https://github.com/Anjalik112/ai-knowledge-assistant" target="_blank" rel="noopener">GitHub ↗</a></div>
@@ -806,6 +862,7 @@ const CONFIG = {
   bloodApi: "https://askulkarniii-blood-report-api.hf.space",
   mcpApi: "https://anjalik11-mcp-agent-api.hf.space",
   nerApi: "https://anjalik11-medical-ner-api.hf.space",
+  fraudApi: "https://askulkarni-fraudshield-api.hf.space",
   linkedin: "https://www.linkedin.com/in/anjali-kulkarni11/"   // e.g. "https://www.linkedin.com/in/your-handle"
 };
 
@@ -818,8 +875,8 @@ const now = () => performance.now();
 if (CONFIG.linkedin) $("#li-link").href = CONFIG.linkedin; else $("#li-link").classList.add("hidden");
 
 /* lab pages: each lab opens as its own view (#lab-gateway, #lab-mcp, ...) */
-const LABS = ["lab-gateway","lab-mcp","lab-blood","lab-ner"];
-const CARD = {"lab-gateway":"p-gateway","lab-mcp":"p-mcp","lab-blood":"p-blood","lab-ner":"p-ner"};
+const LABS = ["lab-gateway","lab-mcp","lab-blood","lab-ner","lab-fraud"];
+const CARD = {"lab-gateway":"p-gateway","lab-mcp":"p-mcp","lab-blood":"p-blood","lab-ner":"p-ner","lab-fraud":"p-fraud"};
 (function labRouter(){
   const slot = $("#labslot");
   LABS.forEach(id => slot.appendChild(document.getElementById(id)));   // move every lab into the lab view
@@ -1530,6 +1587,135 @@ function link(){
   let runs = 0; const bump = () => set("v-runs", ++runs);
   ["#gw-send","#mcp-run","#ln-run"].forEach(q => document.querySelector(q)?.addEventListener("click", bump));
   document.querySelectorAll("#gw-chips, #mcp-chips, #ln-chips, [data-sample], #ner-mode").forEach(el => el.addEventListener("click", bump));
+})();
+
+/* =========================================================
+   05 · FRAUDSHIELD  (live: POST /sms, GET /cases, GET /case/{id}, POST /investigate, GET /job/{id})
+   ========================================================= */
+const FS_SMS = [
+  ["Hinglish KYC scam", "Dear customer aapka SBI KYC aaj expire ho raha hai. Account block hone se bachne ke liye turant update karein: bit.ly/sbi-kyc9"],
+  ["Bank debit alert", "Rs 2,499.00 debited from A/c XX4821 on 07-12-26 to AMAZON PAY. Avl bal Rs 18,240.55. Not you? Call 1800-123-4567 - HDFC Bank"],
+  ["Job fee scam", "Congratulations! You are selected for Amazon work from home job. Earn Rs 3000 daily. Pay Rs 499 registration fee on WhatsApp wa.me/919812345678"],
+  ["Diwali promo", "Diwali Dhamaka! Flat 40% off on all kurtas at FabStyle stores till 12 Nov. T&C apply. To unsubscribe SMS STOP to 56161"],
+  ["Hindi electricity scam", "प्रिय उपभोक्ता, आपका बिजली कनेक्शन आज रात 9:30 बजे काट दिया जाएगा क्योंकि पिछला बिल अपडेट नहीं है। तुरंत बिजली अधिकारी से संपर्क करें 9123456780"],
+];
+const fsApi = p => CONFIG.fraudApi.replace(/\/$/,"") + p;
+const fsDecision = d => d === "file_SAR" ? `<span class="flag High">file SAR</span>` : d === "close" ? `<span class="flag Normal">close</span>` : `<span class="flag Limit">${esc(d||"?")}</span>`;
+let fsBusy = false, fsCase = null, fsPoll = null;
+
+async function fsSms(){
+  const text = $("#fs-sms").value.trim(); if (!text || fsBusy) return;
+  const out = $("#fs-sms-out"); fsBusy = true; $("#fs-sms-run").disabled = true;
+  out.innerHTML = `<p class="src">Checking… The first request after a quiet spell can take up to a minute while the server wakes up and loads MuRIL.</p>`;
+  try {
+    const r = await fetch(fsApi("/sms"), {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({text})});
+    const d = await r.json().catch(()=>({}));
+    if (!r.ok){ out.innerHTML = `<p class="src">${esc(d.detail || ("The server answered " + r.status + "."))}</p>`; return; }
+    const m = d.muril, f = d.final;
+    const cls = f.label === "scam" ? "r" : f.label === "promo" ? "a" : "g";
+    const route = d.decided_by === "llm"
+      ? `MuRIL said <b>${esc(m.label)}</b>, but the message has a link or phone number, so the risk rule asked <span class="mono">gpt-oss-120b</span>${d.llm && d.llm.reason ? `: “${esc(d.llm.reason)}”` : ""} (${d.llm ? d.llm.ms : "?"} ms).`
+      : (d.risky && m.label === "scam" ? `MuRIL already says scam, so the LLM isn't needed.` : d.risky ? esc(d.note || "") : `No link or phone number with a normal/promo label, so the LLM isn't called.`);
+    out.innerHTML = `
+      <div class="grid2">
+        <div class="panel"><h4>Verdict</h4>
+          <div class="pills" style="margin:0"><span class="pill ${cls}" style="font-size:14px">${esc(f.label)}${f.scam_type ? " · " + esc(f.scam_type) : ""}</span><span class="pill">decided by ${d.decided_by === "llm" ? "LLM (risk rule)" : "MuRIL"}</span></div>
+          <p class="src">${route}</p></div>
+        <div class="panel"><h4>MuRIL · ${m.ms} ms on CPU</h4>
+          <div class="scroll"><table class="t"><thead><tr><th>class</th><th class="n">probability</th></tr></thead><tbody>
+            ${m.top_classes.map(c => `<tr><td>${esc(c.class)}</td><td class="n">${c.p.toFixed(3)}</td></tr>`).join("")}
+          </tbody></table></div>
+          <p class="src">Calibrated with temperature scaling (T = 0.68). Its label confidence: ${(m.confidence*100).toFixed(1)}%.</p></div>
+      </div>`;
+  } catch (e) {
+    out.innerHTML = `<p class="src">Couldn't reach the FraudShield server. It may be waking up; try again in a minute.</p>`;
+  } finally { fsBusy = false; $("#fs-sms-run").disabled = false; }
+}
+
+function fsReport(rep, meta){
+  if (!rep) return "";
+  const ev = (rep.evidence || []).map(e => `<li><span class="ic info">·</span><span class="d">${esc(e.claim)}${(e.txn_ids||[]).length ? `<small>${(e.txn_ids||[]).slice(0,5).map(esc).join(" ")}</small>` : ""}</span><span></span></li>`).join("");
+  return `<div class="panel mt"><h4>Agent report ${meta ? "· " + esc(meta) : ""}</h4>
+    <div class="pills" style="margin:0 0 8px">${fsDecision(rep.decision)}<span class="pill">risk ${esc(rep.risk||"?")}</span><span class="pill">pattern ${esc(rep.typology||"none")}</span></div>
+    <div class="answer" style="font-size:14px">${esc(rep.summary||"")}</div>
+    ${ev ? `<h4 class="mt">Evidence (every ID checked by the verifier)</h4><ul class="trace">${ev}</ul>` : ""}
+    ${(rep.red_flags_against||[]).length ? `<h4 class="mt">What could make it legitimate</h4><p class="src">${rep.red_flags_against.map(esc).join("<br>")}</p>` : ""}
+    ${(rep.next_steps||[]).length ? `<h4 class="mt">Next steps for an analyst</h4><p class="src">${rep.next_steps.map(esc).join("<br>")}</p>` : ""}
+  </div>`;
+}
+
+function fsSteps(steps, running){
+  const li = steps.map(s => `<li><span class="ic ok">✓</span><span class="d">${esc(s.tool)}(${esc((Array.isArray(s.args)?s.args:Object.values(s.args)).join(", "))})<small>${esc(s.result.slice(0,260))}${s.result.length>260?"…":""}</small></span><span></span></li>`).join("");
+  return `<ul class="trace">${li}${running ? `<li><span class="ic warn">…</span><span class="d">thinking</span><span></span></li>` : ""}</ul>`;
+}
+
+async function fsOpenCase(cid){
+  fsCase = cid; clearInterval(fsPoll);
+  $$("#fs-cases .chip").forEach(c => c.classList.toggle("on", c.dataset.c === cid));
+  const box = $("#fs-case"); box.innerHTML = `<p class="src">Loading ${esc(cid)}…</p>`;
+  try {
+    const r = await fetch(fsApi("/case/" + cid)); const d = await r.json();
+    if (!r.ok) { box.innerHTML = `<p class="src">${esc(d.detail || r.status)}</p>`; return; }
+    const c = d.case, st = d.alert_statistics, pats = d.typology.patterns_found.map(p => p.pattern.split(" (")[0]);
+    const rows = c.transfers.slice(0,8).map(t => `<tr><td class="mono">${t.txn_id}</td><td>${t.time.slice(5)}</td><td class="mono">${esc(t.src)} → ${esc(t.dst)}</td><td class="n">${t.amount.toLocaleString()} ${esc(t.currency)}</td><td>${esc(t.format)}</td><td class="n">${t.model_score.toFixed(3)}</td></tr>`).join("");
+    box.innerHTML = `
+      <div class="grid2">
+        <div class="panel"><h4>${esc(cid)} · ${c.n_transfers} flagged transfer${c.n_transfers>1?"s":""}, ${c.n_accounts} accounts</h4>
+          <div class="scroll"><table class="t"><thead><tr><th>id</th><th>time</th><th>from → to</th><th class="n">amount</th><th>format</th><th class="n">score</th></tr></thead><tbody>${rows}</tbody></table></div>
+          ${c.n_transfers>8?`<p class="src">+${c.n_transfers-8} more</p>`:""}</div>
+        <div class="panel"><h4>Before any LLM</h4>
+          <p class="src" style="margin-top:0"><b>Base rate:</b> ${st.confirmed_laundering} of ${st.past_cases} past alerts like this (${esc(st.case_size)}) were laundering: <b>${Math.round(st.hit_rate*100)}%</b>.<br>
+          <b>Money-flow shapes:</b> ${esc([...new Set(pats)].join(", "))}.<br>
+          <b>Rule (no LLM):</b> ${fsDecision(d.rule_decision)}</p>
+          <div class="row"><button class="btn small" id="fs-saved" ${d.saved_report?"":"disabled"}>${d.saved_report?"Show saved agent report":"No saved report"}</button><button class="btn small primary" id="fs-live">Investigate live</button></div>
+          <p class="src" id="fs-truth"></p></div>
+      </div>
+      <div id="fs-run"></div>`;
+    const truth = () => { const t = d.truth; $("#fs-truth").innerHTML = `<b>Dataset label:</b> ${t.laundering ? `<span class="flag High">laundering</span>` : `<span class="flag Normal">not laundering</span>`} (${t.laundering_transfers} of ${t.transfers} transfers${t.patterns.length ? ", " + esc(t.patterns.join(", ")) : ""}). The agent never sees this.`; };
+    if (d.saved_report) $("#fs-saved").addEventListener("click", () => { const s = d.saved_report; $("#fs-run").innerHTML = fsReport(s.report, `${s.model.split("/")[1]}, ${s.source}`); truth(); });
+    $("#fs-live").addEventListener("click", () => fsInvestigate(cid, truth));
+  } catch (e) { box.innerHTML = `<p class="src">Couldn't reach the FraudShield server. It may be waking up; try again in a minute.</p>`; }
+}
+
+async function fsInvestigate(cid, truth){
+  const run = $("#fs-run"); $("#fs-live").disabled = true;
+  run.innerHTML = `<div class="panel mt"><h4>Agent · live</h4><p class="src">Starting…</p></div>`;
+  try {
+    const r = await fetch(fsApi("/investigate"), {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({case_id:cid})});
+    const d = await r.json();
+    if (!r.ok) { run.innerHTML = `<div class="panel mt"><p class="src">${esc(d.detail || r.status)}</p></div>`; $("#fs-live").disabled = false; return; }
+    fsPoll = setInterval(async () => {
+      if (fsCase !== cid) { clearInterval(fsPoll); return; }
+      const j = await (await fetch(fsApi("/job/" + d.job_id))).json();
+      const head = `<h4>Agent · live ${j.cached ? "(already run today, replayed)" : `· ${Math.round(j.elapsed)} s`}</h4>`;
+      if (j.status === "running") { run.innerHTML = `<div class="panel mt">${head}${fsSteps(j.steps, true)}<p class="src">Pauses are Groq's free-tier rate limit.</p></div>`; return; }
+      clearInterval(fsPoll); $("#fs-live").disabled = false;
+      if (j.status === "error") { run.innerHTML = `<div class="panel mt">${head}${fsSteps(j.steps)}<p class="src" style="color:var(--bad)">${esc(j.error)}</p></div>`; return; }
+      const res = j.result, u = res.usage || {};
+      const ver = (res.problems_left||[]).length ? `<span class="pill r">verifier: ${res.problems_left.length} problem(s) left</span>` : `<span class="pill g">verifier: clean${res.revisions ? " after 1 revision" : ""}</span>`;
+      run.innerHTML = `<div class="panel mt">${head}${fsSteps(j.steps)}<div class="pills">${ver}<span class="pill">${u.llm_calls||0} LLM calls</span><span class="pill">${(u.tokens_in||0)+(u.tokens_out||0)} tokens</span><span class="pill">$${(u.usd||0).toFixed(4)}</span>${res.awaiting_approval?`<span class="pill a">SAR drafted: waits for an analyst's approval</span>`:""}</div></div>` + fsReport(res.report, "gpt-oss-20b, just now");
+      truth();
+    }, 2000);
+  } catch (e) { run.innerHTML = `<div class="panel mt"><p class="src">Couldn't reach the FraudShield server.</p></div>`; $("#fs-live").disabled = false; }
+}
+
+(function fsInit(){
+  $("#fs-sms").value = FS_SMS[0][1];
+  $("#fs-sms-chips").innerHTML = FS_SMS.map(([n],i)=>`<button class="chip" data-i="${i}">${n}</button>`).join("");
+  $$("#fs-sms-chips .chip").forEach(c => c.addEventListener("click", () => { $("#fs-sms").value = FS_SMS[+c.dataset.i][1]; fsSms(); }));
+  $("#fs-sms-run").addEventListener("click", fsSms);
+  let loaded = false;
+  const loadCases = async () => {
+    if (loaded) return; loaded = true;
+    try {
+      const d = await (await fetch(fsApi("/cases"))).json();
+      $("#fs-cases").innerHTML = d.cases.map(c => `<button class="chip" data-c="${c.case_id}" title="${c.n_transfers} transfers, base rate ${Math.round(c.hit_rate*100)}%">${c.case_id} · ${c.n_transfers === 1 ? "lone alert" : c.n_transfers + " transfers"}${c.has_saved_report ? " ★" : ""}</button>`).join("");
+      $$("#fs-cases .chip").forEach(c => c.addEventListener("click", () => fsOpenCase(c.dataset.c)));
+      $("#fs-case").innerHTML = `<p class="src">Pick a case. ★ = has a saved agent report from the evaluation.</p>`;
+    } catch (e) { loaded = false; $("#fs-case").innerHTML = `<p class="src">Couldn't reach the FraudShield server. It may be waking up (up to a minute); reopen this lab to try again.</p>`; }
+  };
+  document.getElementById("lab-fraud").addEventListener("labopen", loadCases);
+  if (location.hash === "#lab-fraud") loadCases();   // the router already opened it before this ran
 })();
 </script>
 </body>
