@@ -502,13 +502,13 @@ footer{padding:44px 0 56px}
         <div class="proj-left">
           <div class="ptitle"><span class="num">01</span><h3>FraudShield: scams, laundering rings and an AI investigator</h3><span class="badge live"><span class="dot"></span>Live</span></div>
           <p class="pitch">Paste a suspicious SMS and a fine-tuned Indian-language model tells you if it's a scam. Then pick a money-laundering case found by a graph model and watch an AI agent investigate it, cite its evidence and recommend a suspicious-activity report.</p>
-          <p class="stack">Live: MuRIL fine-tuned on English, Hinglish and Hindi SMS, with an LLM only for risky messages · XGBoost with 26 graph features on 5M bank transfers · LangGraph agent with 6 tools, a citation verifier and human approval. FastAPI on Hugging Face, Groq.</p>
+          <p class="stack">Live: MuRIL fine-tuned on English, Hinglish and Hindi SMS, tested on 418 real SMS, with an LLM check · XGBoost with 26 graph features on 5M bank transfers · LangGraph agent with 6 tools, a citation verifier and human approval. FastAPI on Hugging Face, Groq.</p>
           <div class="plinks"><a class="tlink" href="#lab-fraud">Open lab <span>→</span></a><a class="tlink muted" href="https://github.com/Anjalik112/fraudshield" target="_blank" rel="noopener">GitHub ↗</a></div>
         </div>
         <div class="proj-right">
           <div class="qwrap">
             <div class="claim-label">Proves this line on the résumé</div>
-            <p class="quote">“Built FraudShield, an end-to-end fraud system: a leakage-checked XGBoost fraud model (PaySim), a MuRIL scam-SMS classifier with a calibrated LLM cascade (every scam in a 61-message test set caught at 2% of the LLM-only cost), graph features that raised laundering PR-AUC from 0.05 to 0.47 on 5M transfers, and a LangGraph investigator agent with a citation verifier, evaluated against rule and single-prompt baselines.”</p>
+            <p class="quote">“Built FraudShield, an end-to-end fraud system: a leakage-checked XGBoost fraud model (PaySim), a MuRIL scam-SMS classifier that I re-trained after it missed 65% of 418 real scam SMS (macro-F1 0.57 → 0.77, 94% of scams caught, with an LLM confirming before blocking), graph features that raised laundering PR-AUC from 0.05 to 0.47 on 5M transfers, and a LangGraph investigator whose findings feed a calibrated decision model (89.4% vs 83.1% for the rule on 472 cases).”</p>
             <div class="qsrc">Personal project · Fraud and AML</div>
           </div>
         </div>
@@ -518,7 +518,7 @@ footer{padding:44px 0 56px}
 
         <div class="panel" style="margin-bottom:14px">
           <h4>Live · is this SMS a scam?</h4>
-          <p class="src" style="margin:0 0 10px">Runs on my server: MuRIL (<span class="mono">google/muril-base-cased</span>) fine-tuned on 2,918 messages in 11 classes, with temperature scaling. If it says normal or promo but the message has a link or phone number, <span class="mono">gpt-oss-120b</span> double-checks it (the risk rule). The examples are written in the style of Indian SMS.</p>
+          <p class="src" style="margin:0 0 10px">Runs on my server: MuRIL (<span class="mono">google/muril-base-cased</span>) fine-tuned on 2,918 messages in 11 classes, with temperature scaling. <span class="mono">gpt-oss-120b</span> double-checks it: with the v2 model it confirms every "scam" verdict before it is shown; with v1 it checks safe-looking messages that contain a link or phone number. On 418 real SMS, v2 + confirmation catches 94% of scams (v1 alone: 35%). The examples are written in the style of Indian SMS.</p>
           <textarea id="fs-sms" rows="3" style="width:100%"></textarea>
           <div class="row" style="margin-top:8px"><div class="chips" id="fs-sms-chips" style="flex:1;margin:0"></div><button class="btn small primary" id="fs-sms-run">Check message</button></div>
           <div id="fs-sms-out" class="mt"><p class="src">Pick an example or paste a message, then click Check message.</p></div>
@@ -539,14 +539,22 @@ footer{padding:44px 0 56px}
               <tr><td><b>+ 26 graph features</b></td><td class="n"><b>0.468</b></td><td class="n"><b>0.472</b></td><td class="n"><b>347</b></td></tr>
             </tbody></table></div>
             <p class="src">Graph features are computed only from earlier transfers, and the last days of the file were dropped because the simulator closes its laundering schemes there. Alerts joined into a case are 91% laundering; lone alerts 21%.</p></div>
-          <div class="panel"><h4>Investigator evaluation · 8 balanced cases</h4>
-            <div class="scroll"><table class="t"><thead><tr><th></th><th class="n">rule</th><th class="n">1 prompt</th><th class="n">agent</th></tr></thead><tbody>
-              <tr><td>correct decisions</td><td class="n">5/8</td><td class="n">4/8</td><td class="n">5/8</td></tr>
-              <tr><td>innocent rings closed</td><td class="n">0/2</td><td class="n">0/2</td><td class="n">0/2</td></tr>
-              <tr><td>invented citations</td><td class="n">–</td><td class="n">0</td><td class="n">0</td></tr>
-              <tr><td>cost per case</td><td class="n">0</td><td class="n">$0.001</td><td class="n">$0.002</td></tr>
+          <div class="panel"><h4>Real data check · IEEE-CIS card payments and Elliptic Bitcoin</h4>
+            <div class="scroll"><table class="t"><thead><tr><th>test</th><th class="n">PR-AUC</th><th class="n">F1</th></tr></thead><tbody>
+              <tr><td>IEEE-CIS, XGBoost, later months (time split)</td><td class="n"><b>0.548</b></td><td class="n">0.534</td></tr>
+              <tr><td>same model, random split (optimistic)</td><td class="n">0.832</td><td class="n">0.783</td></tr>
+              <tr><td>Elliptic, XGBoost (transaction features, 1 run)</td><td class="n"><b>0.779</b></td><td class="n">0.756</td></tr>
+              <tr><td>Elliptic, GraphSAGE GNN (5 seeds)</td><td class="n">0.586 ± 0.025</td><td class="n">0.616 ± 0.014</td></tr>
             </tbody></table></div>
-            <p class="src">The agent's decisions matched the rule on every case: once it knew the base rate, it anchored on it. What it adds is the cited report. Next step: a calibrated model that turns the agent's findings into the decision.</p></div>
+            <p class="src">Real fraud is far harder than simulated fraud (PaySim: 0.994). A random split would have overstated IEEE-CIS by 0.28 PR-AUC. On Elliptic the GNN lost to XGBoost, as in the original paper, and every model fell to F1 ≈ 0.02 after a dark market shut down at step 43: that is why the project monitors drift.</p></div>
+          <div class="panel"><h4>Who decides · all 472 cases, held-out</h4>
+            <div class="scroll"><table class="t"><thead><tr><th></th><th class="n">rule</th><th class="n">decision model</th></tr></thead><tbody>
+              <tr><td>correct decisions</td><td class="n">83.1%</td><td class="n"><b>89.4%</b></td></tr>
+              <tr><td>innocent rings closed</td><td class="n">0/9</td><td class="n"><b>7/9</b></td></tr>
+              <tr><td>laundering lone alerts caught</td><td class="n">22/79</td><td class="n"><b>54/79</b></td></tr>
+              <tr><td>calibration error (ECE)</td><td class="n">–</td><td class="n">0.031</td></tr>
+            </tbody></table></div>
+            <p class="src">On 8 cases the LLM agent only matched the rule: once it saw the base rate, it anchored on it. So the agent's tool findings (case shape, typologies, account behaviour, scores) now feed a calibrated gradient-boosting model that decides; the agent writes the cited report; an analyst approves. 10× repeated 5-fold CV, McNemar p = 4e-5. Only 9 innocent rings exist, so that row is a small sample.</p></div>
         </div>
       </div>
     </article>
@@ -1585,6 +1593,10 @@ const FS_SMS = [
 const fsApi = p => CONFIG.fraudApi.replace(/\/$/,"") + p;
 const fsDecision = d => d === "file_SAR" ? `<span class="flag High">file SAR</span>` : d === "close" ? `<span class="flag Normal">close</span>` : `<span class="flag Limit">${esc(d||"?")}</span>`;
 let fsBusy = false, fsCase = null, fsPoll = null;
+// Interview mode: open the page with ?interview to show a code box. With the right code, that one run goes to
+// AWS Bedrock instead of Groq. Without it, Bedrock is never called (the code lives only in a server secret).
+const FS_INTERVIEW = new URLSearchParams(location.search).has("interview");
+const fsBy = a => !a ? "" : a.provider === "bedrock" ? `AWS Bedrock · ${esc(a.model)}` : a.provider === "groq" ? `Groq · ${esc((a.model||"").split("/").pop())}` : `saved run${a.model ? " · " + esc(a.model.split("/").pop()) : ""}`;
 
 async function fsSms(){
   const text = $("#fs-sms").value.trim(); if (!text || fsBusy) return;
@@ -1597,12 +1609,16 @@ async function fsSms(){
     const m = d.muril, f = d.final;
     const cls = f.label === "scam" ? "r" : f.label === "promo" ? "a" : "g";
     const route = d.decided_by === "llm"
-      ? `MuRIL said <b>${esc(m.label)}</b>, but the message has a link or phone number, so the risk rule asked <span class="mono">gpt-oss-120b</span>${d.llm && d.llm.reason ? `: “${esc(d.llm.reason)}”` : ""} (${d.llm ? d.llm.ms : "?"} ms).`
-      : (d.risky && m.label === "scam" ? `MuRIL already says scam, so the LLM isn't needed.` : d.risky ? esc(d.note || "") : `No link or phone number with a normal/promo label, so the LLM isn't called.`);
+      ? (d.routing === "confirm"
+          ? `MuRIL said <b>scam</b>, so <span class="mono">gpt-oss-120b</span> was asked to confirm before blocking${d.llm && d.llm.reason ? `: “${esc(d.llm.reason)}”` : ""} (${d.llm ? d.llm.ms : "?"} ms).`
+          : `MuRIL said <b>${esc(m.label)}</b>, but the message has a link or phone number, so the risk rule asked <span class="mono">gpt-oss-120b</span>${d.llm && d.llm.reason ? `: “${esc(d.llm.reason)}”` : ""} (${d.llm ? d.llm.ms : "?"} ms).`)
+      : d.note ? esc(d.note)
+      : d.routing === "confirm" ? `MuRIL says ${esc(m.label)}, so no LLM call is needed (only "scam" verdicts are confirmed).`
+      : (d.risky && m.label === "scam" ? `MuRIL already says scam, so the LLM isn't needed.` : `No link or phone number with a normal/promo label, so the LLM isn't called.`);
     out.innerHTML = `
       <div class="grid2">
         <div class="panel"><h4>Verdict</h4>
-          <div class="pills" style="margin:0"><span class="pill ${cls}" style="font-size:14px">${esc(f.label)}${f.scam_type ? " · " + esc(f.scam_type) : ""}</span><span class="pill">decided by ${d.decided_by === "llm" ? "LLM (risk rule)" : "MuRIL"}</span></div>
+          <div class="pills" style="margin:0"><span class="pill ${cls}" style="font-size:14px">${esc(f.label)}${f.scam_type ? " · " + esc(f.scam_type) : ""}</span><span class="pill">decided by ${d.decided_by === "llm" ? (d.routing === "confirm" ? "LLM (confirmation)" : "LLM (risk rule)") : "MuRIL"}</span></div>
           <p class="src">${route}</p></div>
         <div class="panel"><h4>MuRIL · ${m.ms} ms on CPU</h4>
           <div class="scroll"><table class="t"><thead><tr><th>class</th><th class="n">probability</th></tr></thead><tbody>
@@ -1649,8 +1665,8 @@ async function fsOpenCase(cid){
         <div class="panel"><h4>Before any LLM</h4>
           <p class="src" style="margin-top:0"><b>Base rate:</b> ${st.confirmed_laundering} of ${st.past_cases} past alerts like this (${esc(st.case_size)}) were laundering: <b>${Math.round(st.hit_rate*100)}%</b>.<br>
           <b>Money-flow shapes:</b> ${esc([...new Set(pats)].join(", "))}.<br>
-          <b>Rule (no LLM):</b> ${fsDecision(d.rule_decision)}</p>
-          <div class="row"><button class="btn small" id="fs-saved" ${d.saved_report?"":"disabled"}>${d.saved_report?"Show saved agent report":"No saved report"}</button><button class="btn small primary" id="fs-live">Investigate live</button></div>
+          <b>Rule (no LLM):</b> ${fsDecision(d.rule_decision)}${d.decision_model ? `<br><b>Decision model:</b> ${fsDecision(d.decision_model.decision)} <span class="mono">p = ${d.decision_model.p_laundering.toFixed(2)}</span> <small>(held out when trained)</small>` : ""}</p>
+          <div class="row"><button class="btn small" id="fs-saved" ${d.saved_report?"":"disabled"}>${d.saved_report?"Show saved agent report":"No saved report"}</button><button class="btn small primary" id="fs-live">Investigate live</button>${FS_INTERVIEW ? `<input id="fs-code" type="password" placeholder="interview code" autocomplete="off" style="width:140px">` : ""}</div>
           <p class="src" id="fs-truth"></p></div>
       </div>
       <div id="fs-run"></div>`;
@@ -1664,19 +1680,21 @@ async function fsInvestigate(cid, truth){
   const run = $("#fs-run"); $("#fs-live").disabled = true;
   run.innerHTML = `<div class="panel mt"><h4>Agent · live</h4><p class="src">Starting…</p></div>`;
   try {
-    const r = await fetch(fsApi("/investigate"), {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({case_id:cid})});
+    const r = await fetch(fsApi("/investigate"), {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(Object.assign({case_id:cid}, ($("#fs-code")||{}).value ? {interview_code: $("#fs-code").value} : {}))});
     const d = await r.json();
     if (!r.ok) { run.innerHTML = `<div class="panel mt"><p class="src">${esc(d.detail || r.status)}</p></div>`; $("#fs-live").disabled = false; return; }
     fsPoll = setInterval(async () => {
       if (fsCase !== cid) { clearInterval(fsPoll); return; }
       const j = await (await fetch(fsApi("/job/" + d.job_id))).json();
-      const head = `<h4>Agent · live ${j.cached ? "(already run today, replayed)" : `· ${Math.round(j.elapsed)} s`}</h4>`;
-      if (j.status === "running") { run.innerHTML = `<div class="panel mt">${head}${fsSteps(j.steps, true)}<p class="src">Pauses are Groq's free-tier rate limit.</p></div>`; return; }
+      const by = j.answered_by || {};
+      const head = `<h4>Agent · ${fsBy(by)} ${j.cached ? "(already run today, replayed)" : by.provider === "saved" ? "" : `· ${Math.round(j.elapsed)} s`}</h4>`;
+      if (j.status === "running") { run.innerHTML = `<div class="panel mt">${head}${fsSteps(j.steps, true)}<p class="src">${by.provider === "groq" ? "Pauses are Groq's free-tier rate limit." : "Running on AWS Bedrock (interview mode)."}</p></div>`; return; }
       clearInterval(fsPoll); $("#fs-live").disabled = false;
       if (j.status === "error") { run.innerHTML = `<div class="panel mt">${head}${fsSteps(j.steps)}<p class="src" style="color:var(--bad)">${esc(j.error)}</p></div>`; return; }
+      if (by.provider === "saved") { run.innerHTML = `<div class="panel mt">${head}<p class="src">${esc(j.note || "")}</p></div>` + (j.result ? fsReport(j.result.report, fsBy(by)) : ""); truth(); return; }
       const res = j.result, u = res.usage || {};
       const ver = (res.problems_left||[]).length ? `<span class="pill r">verifier: ${res.problems_left.length} problem(s) left</span>` : `<span class="pill g">verifier: clean${res.revisions ? " after 1 revision" : ""}</span>`;
-      run.innerHTML = `<div class="panel mt">${head}${fsSteps(j.steps)}<div class="pills">${ver}<span class="pill">${u.llm_calls||0} LLM calls</span><span class="pill">${(u.tokens_in||0)+(u.tokens_out||0)} tokens</span><span class="pill">$${(u.usd||0).toFixed(4)}</span>${res.awaiting_approval?`<span class="pill a">SAR drafted: waits for an analyst's approval</span>`:""}</div></div>` + fsReport(res.report, "gpt-oss-20b, just now");
+      run.innerHTML = `<div class="panel mt">${head}${fsSteps(j.steps)}<div class="pills">${ver}<span class="pill">${u.llm_calls||0} LLM calls</span><span class="pill">${(u.tokens_in||0)+(u.tokens_out||0)} tokens</span><span class="pill">$${(u.usd||0).toFixed(4)}</span>${res.awaiting_approval?`<span class="pill a">SAR drafted: waits for an analyst's approval</span>`:""}</div></div>` + fsReport(res.report, `${fsBy(by)}, just now`);
       truth();
     }, 2000);
   } catch (e) { run.innerHTML = `<div class="panel mt"><p class="src">Couldn't reach the FraudShield server.</p></div>`; $("#fs-live").disabled = false; }
