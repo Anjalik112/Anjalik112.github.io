@@ -190,6 +190,41 @@ pre.json .k{color:#f0a774} pre.json .s{color:#a8d5a2} pre.json .n{color:#93c5e8}
 .chunk .h{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-bottom:4px}
 .chunk mark{background:#fde3c8;color:inherit;padding:0 1px;border-radius:2px}
 .chunk.top{border-color:var(--accent);background:#f2f3fe}
+/* chat layout (RAG agent, blood report) */
+.chatgrid{align-items:start}
+.chatpanel{display:flex;flex-direction:column}
+.chatlog{display:flex;flex-direction:column;gap:12px;height:440px;overflow-y:auto;padding:2px 4px 8px 2px;overscroll-behavior:contain}
+.msg{max-width:94%;padding:10px 14px;border-radius:14px;font-size:14.5px;line-height:1.55;overflow-wrap:anywhere}
+.msg .who{display:block;font:10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.msg .txt{white-space:pre-wrap}
+.msg.user{align-self:flex-end;background:var(--accent-soft);border:1px solid var(--accent-line);border-bottom-right-radius:4px}
+.msg.ai{align-self:flex-start;background:var(--paper);border:1px solid var(--line2);border-bottom-left-radius:4px}
+.msg.ai .who{color:var(--accent)}
+.msg.pending .txt{color:var(--muted)}
+.msg .dots::after{content:"";animation:dots 1.4s steps(4,end) infinite}
+@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+.msg .pills{margin-top:8px}
+.msg details{margin-top:8px}
+.msg summary{cursor:pointer;font:12px var(--mono);color:var(--ink2);margin-bottom:6px}
+.msg summary:hover{color:var(--accent)}
+.msg .agent-h{display:block;color:var(--accent);font-weight:600;margin-top:10px}
+.msg .agent-h:first-child{margin-top:0}
+.chatin{display:flex;gap:8px;margin-top:10px}
+.chatin input{flex:1;min-width:0}
+.docpanel h4{margin-bottom:4px}
+.docnote{font-size:12.5px;color:var(--muted);margin-bottom:10px;min-height:18px}
+.docview{position:relative;height:470px;overflow-y:auto;font-size:13.5px;line-height:1.6;padding-right:8px;overscroll-behavior:contain}
+.docview .dh{color:var(--ink);font-weight:600;margin:14px 0 4px;padding:2px 6px;border-radius:6px}
+.docview .dh.h1{font-size:16px;margin-top:0}
+.docview .dh.h2{font-size:14.5px}
+.docview .dh.h3{font-size:13.5px;color:var(--ink2)}
+.docview p{margin:0 0 8px;color:var(--ink2);padding:4px 8px;border-radius:6px;border-left:2px solid transparent}
+.docview .hit{background:var(--accent-soft);border-left:2px solid var(--accent);color:var(--ink)}
+.hitlabel{display:block;font:10.5px var(--mono);color:var(--accent);margin-bottom:2px;font-weight:400}
+.chunklist{position:relative;max-height:420px;overflow-y:auto;overscroll-behavior:contain}
+.chatpanel .chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;margin-top:10px;scrollbar-width:thin}
+.chatpanel .chips .chip{flex:0 0 auto;white-space:nowrap}
+@media(max-width:860px){.chatlog{height:380px}.docview{height:320px}}
 .slider{display:flex;gap:10px;align-items:center;font:12.5px var(--mono);color:var(--ink2)}
 .slider input{accent-color:var(--accent)}
 /* experience */
@@ -476,7 +511,6 @@ footer{padding:44px 0 56px}
       <div class="eyebrow">How to read this page</div>
       <h2>Open the code, then try to break it.</h2>
       <p>A résumé line like "built a cost-aware LLM gateway" is easy to write and hard to check. So each project here has two parts: the code on GitHub, and a demo that runs the same logic in your browser.</p>
-      <p>Each card also says what went wrong while I built it. That part is usually where the real learning was.</p>
     </div>
     <div class="rules">
       <div class="eyebrow">Ground rules</div>
@@ -514,7 +548,6 @@ footer{padding:44px 0 56px}
         </div>
       </div>
       <div class="lab" id="lab-fraud">
-        <div class="incident"><div class="claim-label">What went wrong</div><p class="broke"><b>The first fraud model scored a perfect 1.000, and it was wrong.</b> PaySim writes the balances of fraud rows differently, so the model was reading the label off the bookkeeping. With those features removed it scores 0.994. Later, the investigator agent's first version answered "monitor" to almost everything, and once it had base rates it simply agreed with a one-line rule on all 8 test cases. Both results are below, as they happened.</p></div>
 
         <div class="panel" style="margin-bottom:14px">
           <h4>Live · is this SMS a scam?</h4>
@@ -577,7 +610,6 @@ footer{padding:44px 0 56px}
         </div>
       </div>
       <div class="lab" id="lab-gateway">
-        <div class="incident"><div class="claim-label">What went wrong</div><p class="broke"><b>Some calls came back with an empty answer instead of an error.</b> The eval harness now treats an empty answer as a failure and retries up to 3 times with growing waits (15 s, then 30 s), so one flaky call doesn't mark a model wrong.</p></div>
         <p class="lab-note"><b>What runs here:</b> the routing rules, prices, cache key, fallback order and budget check are ported from <span class="mono">app/router.py</span>, <span class="mono">config.py</span> and <span class="mono">cache.py</span> and run in your browser. <b>What's recorded:</b> answers, costs and latencies for the 20 eval prompts are replayed from my real eval run (<span class="mono">evals/results.csv</span>). <span id="gw-mode-note">Other prompts are routed, but no model is called, because that needs an API key.</span></p>
         <div class="grid2">
           <div>
@@ -593,9 +625,11 @@ footer{padding:44px 0 56px}
               <button class="btn small" id="gw-reset">Reset cache + budget</button>
               <span class="mono" style="font-size:12px;color:var(--muted)">budget <input type="number" id="gw-budget" value="0.01" step="0.0001" min="0" style="width:96px;padding:5px 8px;font-size:12px"> USD/day · spent <span id="gw-spent">$0</span></span>
             </div>
-            <div class="panel mt"><h4>Response</h4><div class="answer" id="gw-answer">Pick a prompt to start. Then send the same one again.</div><div class="pills" id="gw-pills"></div></div>
           </div>
-          <div class="panel"><h4>Request trace</h4><ul class="trace" id="gw-trace"><li><span class="ic info">·</span><span class="d">Waiting for a prompt</span><span></span></li></ul></div>
+          <div>
+            <div class="panel"><h4>Response</h4><div class="answer" id="gw-answer">Pick a prompt to start. Then send the same one again.</div><div class="pills" id="gw-pills"></div></div>
+            <div class="panel mt"><h4>Request trace</h4><ul class="trace" id="gw-trace"><li><span class="ic info">·</span><span class="d">Waiting for a prompt</span><span></span></li></ul></div>
+          </div>
         </div>
         <div class="grid2 mt">
           <div class="panel"><h4>Call log (like GET /costs)</h4><div class="scroll"><table class="t" id="gw-log"><thead><tr><th>#</th><th>tier</th><th>model</th><th class="n">cost $</th><th class="n">ms</th><th class="n">fallbacks</th><th>cached</th></tr></thead><tbody></tbody></table></div></div>
@@ -626,36 +660,33 @@ footer{padding:44px 0 56px}
       </div>
       <div class="lab" id="lab-mcp">
         <div class="incident"><div class="claim-label">A decision worth asking me about</div><p class="broke"><b>Re-ingesting a folder must not duplicate chunks.</b> Each chunk's ID is a hash of its file name, position and opening text, and chunks are written with upsert, so running ingest again overwrites instead of appending. A unit test checks this.</p></div>
-        <div class="panel" style="margin-bottom:14px">
-          <h4>Live agent · three MCP servers</h4>
-          <p class="src" style="margin:0 0 10px">Runs on my server: an OpenAI Agents SDK agent on Groq, connected over stdio to <span class="mono">docs-rag</span> (my RAG server, with the company handbook from <span class="mono">sample_docs/</span>), <span class="mono">duckduckgo-mcp-server</span> and <span class="mono">mcp-weather-server</span> (Open-Meteo). Ask something that needs more than one, and it calls several.</p>
-          <div class="row"><input type="text" id="ag-q" placeholder="Ask about the handbook, the web, or the weather" style="flex:1"><button class="btn small primary" id="ag-run">Ask agent</button></div>
-          <div class="chips" id="ag-chips"></div>
-          <div class="grid2 mt">
-            <div><div class="panel"><h4>MCP tool calls</h4><div id="ag-steps"><p class="src">The tools the agent chooses appear here.</p></div></div></div>
-            <div><div class="panel"><h4>Agent answer</h4><div class="answer" id="ag-answer">Ask a question to run the agent.</div><div class="pills" id="ag-pills"></div></div></div>
+        <p class="lab-note"><b>Runs on my server:</b> an OpenAI Agents SDK agent on Groq, connected over stdio to three MCP servers: <span class="mono">docs-rag</span> (my RAG server, holding the company handbook shown on the right), <span class="mono">duckduckgo-mcp-server</span> for the web and <span class="mono">mcp-weather-server</span> (Open-Meteo). Ask about the handbook and the passages it was answered from light up on the right. Ask something that needs more than one server, and it calls several.</p>
+        <div class="grid2 chatgrid">
+          <div class="panel chatpanel">
+            <h4>Chat with the agent</h4>
+            <div class="chatlog" id="ag-log"></div>
+            <div class="chips" id="ag-chips"></div>
+            <div class="chatin"><input type="text" id="ag-q" placeholder="Ask about the handbook, the web, or the weather"><button class="btn small primary" id="ag-run">Send</button></div>
+          </div>
+          <div class="panel docpanel">
+            <h4 id="doc-h">sample_docs/company_handbook.md</h4>
+            <div class="docnote" id="doc-note">The document the RAG server searches. Passages used in an answer are highlighted.</div>
+            <div class="docview" id="doc-view"></div>
           </div>
         </div>
-        <p class="lab-note"><b>Below, in your browser:</b> how the RAG server splits and ranks a document. <span class="mono">chunk_text()</span> is ported line for line from <span class="mono">rag/chunking.py</span>. The real server ranks chunks with MiniLM embeddings in ChromaDB. <b>This page uses BM25 keyword ranking instead</b>, so it can run without a server. The answer step needs an LLM, so it's replaced by the best-matching sentence, clearly marked.</p>
+        <p class="lab-note mt"><b>Under the hood, in your browser:</b> how the RAG server splits this handbook into chunks and ranks them for your last handbook question. <span class="mono">chunk_text()</span> is ported line for line from <span class="mono">rag/chunking.py</span> (repo default 800 / 120 characters). The real server ranks chunks with MiniLM embeddings in ChromaDB; <b>this view uses BM25 keyword ranking instead</b>, so it runs without a server.</p>
         <div class="grid2">
           <div>
-            <div class="row" style="margin-bottom:8px"><input type="text" id="mcp-file" value="company_handbook.md" style="max-width:260px"><span class="mono" style="font-size:12px;color:var(--muted)">sample_docs/ from the repo. Edit it or paste your own text.</span></div>
-            <textarea id="mcp-doc" rows="9"></textarea>
-            <div class="row mt" style="gap:22px">
-              <label class="slider">chunk_size <input type="range" id="mcp-size" min="80" max="800" step="10" value="200"> <span id="mcp-size-v">200</span></label>
-              <label class="slider">overlap <input type="range" id="mcp-ov" min="0" max="150" step="5" value="40"> <span id="mcp-ov-v">40</span></label>
+            <div class="row" style="gap:22px">
+              <label class="slider">chunk_size <input type="range" id="mcp-size" min="200" max="1200" step="20" value="800"> <span id="mcp-size-v">800</span></label>
+              <label class="slider">overlap <input type="range" id="mcp-ov" min="0" max="300" step="10" value="120"> <span id="mcp-ov-v">120</span></label>
             </div>
-            <p class="src">The repo default is 800 / 120. The sample file is tiny, so the sliders start lower to show the splitting.</p>
-            <div class="row mt"><input type="text" id="mcp-q" placeholder="Ask about the document" value="How many days of annual leave do employees get?"><button class="btn small primary" id="mcp-run">Call search_docs</button></div>
-            <div class="chips" id="mcp-chips"></div>
+            <p class="src" id="mcp-qline">Ranking for: <i>ask a handbook question in the chat</i></p>
+            <div class="panel"><h4>MCP call · JSON-RPC over stdio</h4><pre class="json" id="mcp-rpc">{}</pre></div>
           </div>
           <div>
-            <div class="panel"><h4 id="mcp-chunks-h">Chunks</h4><div id="mcp-chunks"></div></div>
+            <div class="panel"><h4 id="mcp-chunks-h">Chunks</h4><div id="mcp-chunks" class="chunklist"></div></div>
           </div>
-        </div>
-        <div class="grid2 mt">
-          <div><div class="panel"><h4>MCP call · JSON-RPC over stdio</h4><pre class="json" id="mcp-rpc">{}</pre></div></div>
-          <div><div class="panel"><h4>Agent answer</h4><div class="answer" id="mcp-answer">Call search_docs to see what the agent would ground its answer on.</div><div class="pills" id="mcp-pills"></div></div></div>
         </div>
       </div>
     </article>
@@ -678,32 +709,32 @@ footer{padding:44px 0 56px}
         </div>
       </div>
       <div class="lab" id="lab-blood">
-        <div class="incident"><div class="claim-label">What went wrong</div><p class="broke"><b>The agent called a report "all normal" when haemoglobin was low.</b> It was meant to call a parsing tool but often skipped it, and the tool used hard-coded ranges anyway. Now code parses every result and flags it against the ranges printed on the report, and the LLM only explains those flags. Running four agents per request also hit Groq's 8,000-tokens-per-minute free limit, so the agents now run one at a time, a token budget paces them, and a rate-limit error triggers one retry.</p></div>
-        <p class="lab-note"><b>What runs here:</b> steps 1–4 (PDF text extraction with pdf.js, the 3,000-character cap from <span class="mono">tools.py</span>, the result parser and the range check) run in your browser. <b>Step 5 sends the PDF to my FastAPI service on Hugging Face</b>, where code flags every result and four CrewAI agents (doctor, abnormal findings, nutritionist, exercise coach) analyse it using Groq. <span id="bl-mode-note"></span> Please use the sample reports or a dummy report, not your own medical records. This is not medical advice.</p>
-        <div class="panel" style="margin-bottom:14px">
-          <h4>1 · Ask a question (optional)</h4>
-          <div class="row"><input type="text" id="bl-q" placeholder="e.g. What is my haemoglobin range?  Leave empty for the full 4-agent analysis" style="flex:1"><button class="btn small primary" id="bl-ask">Ask</button></div>
-          <div class="chips" id="bl-chips"></div>
-          <p class="src" id="bl-route">Empty question: all four agents run (doctor, abnormal findings, nutritionist, exercise coach).</p>
-        </div>
-        <h4 class="claim-label" style="margin:0 0 8px">2 · Pick a report</h4>
-        <div class="row">
-          <button class="btn small" data-sample="samples/report-1.pdf">Sample 1 · full CBC</button>
-          <button class="btn small" data-sample="samples/report-2.pdf">Sample 2 · CBC with lab flags</button>
-        </div>
-        <div class="drop mt" id="bl-drop">or drop your own report PDF here / click to choose<input type="file" id="bl-file" accept="application/pdf" class="hidden"></div>
-        <div class="stagebar" id="bl-stages">
-          <div data-s="0"><b>1 · load PDF</b><span>—</span></div>
-          <div data-s="1"><b>2 · extract text</b><span>—</span></div>
-          <div data-s="2"><b>3 · parse results</b><span>—</span></div>
-          <div data-s="3"><b>4 · check ranges</b><span>—</span></div>
-          <div data-s="4"><b>5 · agents</b><span>—</span></div>
-        </div>
-        <div class="grid2">
-          <div class="panel"><h4 id="bl-table-h">Parsed results</h4><div class="scroll"><table class="t" id="bl-table"><thead><tr><th>test</th><th class="n">value</th><th>unit</th><th>range</th><th>status</th></tr></thead><tbody><tr><td colspan="5" style="color:var(--muted)">Pick a sample report to start.</td></tr></tbody></table></div><div class="pills" id="bl-pills"></div></div>
+        <p class="lab-note"><b>How it works:</b> load a report on the right and your browser reads it (PDF text extraction with pdf.js, the 3,000-character cap from <span class="mono">tools.py</span>, the result parser and the range check). <b>When you ask a question,</b> the PDF and your question go to my FastAPI service on Hugging Face, where code flags every result and the right CrewAI agent answers using Groq: the doctor, the abnormal-findings specialist, the nutritionist or the exercise coach (all four for a full analysis). <span id="bl-mode-note"></span> Please use the sample reports or a dummy report, not your own medical records. This is not medical advice.</p>
+        <div class="grid2 chatgrid">
+          <div class="panel chatpanel">
+            <h4>Chat about the report</h4>
+            <div class="chatlog" id="bl-log"></div>
+            <div class="chips" id="bl-chips"></div>
+            <div class="chatin"><input type="text" id="bl-q" placeholder="Ask about the report, e.g. Is my haemoglobin okay?"><button class="btn small primary" id="bl-ask">Send</button></div>
+            <p class="src" id="bl-route" style="margin:8px 0 0">Load a report, then ask a question.</p>
+          </div>
           <div>
-            <div class="panel"><h4>Extracted text (sent to the agents)</h4><pre class="json" id="bl-text" style="max-height:220px">—</pre></div>
-            <div class="panel mt"><h4>Agent step · POST /analyze</h4><div class="answer" id="bl-agent" style="font-size:13px">—</div></div>
+            <div class="panel">
+              <h4>Report</h4>
+              <div class="row">
+                <button class="btn small" data-sample="samples/report-1.pdf">Sample 1 · full CBC</button>
+                <button class="btn small" data-sample="samples/report-2.pdf">Sample 2 · CBC with lab flags</button>
+              </div>
+              <div class="drop mt" id="bl-drop">or drop your own report PDF here / click to choose<input type="file" id="bl-file" accept="application/pdf" class="hidden"></div>
+              <div class="stagebar" id="bl-stages" style="grid-template-columns:repeat(4,1fr);margin-bottom:0">
+                <div data-s="0"><b>1 · load PDF</b><span>—</span></div>
+                <div data-s="1"><b>2 · extract text</b><span>—</span></div>
+                <div data-s="2"><b>3 · parse results</b><span>—</span></div>
+                <div data-s="3"><b>4 · check ranges</b><span>—</span></div>
+              </div>
+            </div>
+            <div class="panel mt"><h4 id="bl-table-h">Parsed results</h4><div class="scroll" style="max-height:300px;overflow-y:auto"><table class="t" id="bl-table"><thead><tr><th>test</th><th class="n">value</th><th>unit</th><th>range</th><th>status</th></tr></thead><tbody><tr><td colspan="5" style="color:var(--muted)">Pick a sample report to start.</td></tr></tbody></table></div><div class="pills" id="bl-pills"></div></div>
+            <div class="panel mt"><details><summary class="mono" style="font-size:12px;cursor:pointer;color:var(--ink2)">Extracted text (what the agents receive)</summary><pre class="json" id="bl-text" style="max-height:220px;margin-top:8px">—</pre></details></div>
           </div>
         </div>
       </div>
@@ -727,7 +758,6 @@ footer{padding:44px 0 56px}
         </div>
       </div>
       <div class="lab" id="lab-ner">
-        <div class="incident"><div class="claim-label">What went wrong</div><p class="broke"><b>The off-the-shelf model scored F1 0.05 on symptoms.</b> It tags many words as symptoms that CADEC labels as side effects. That's the result I'm least happy with, and the next step is fine-tuning on CADEC's own labels instead of mapping a general model's labels across.</p></div>
         <div class="panel" style="margin-bottom:14px">
           <h4>Live · two extractors on your text</h4>
           <p class="src" style="margin:0 0 10px">Runs on my server: the repo's LLM pipeline (<span class="mono">task_2_.py</span>, unchanged) and <span class="mono">d4data/biomedical-ner-all</span>. The examples are written in the style of CADEC posts; CADEC's own posts can't be published.</p>
@@ -1108,14 +1138,164 @@ function gwLog(r){
    ========================================================= */
 const HANDBOOK = `# Example Company Handbook (sample data)
 
+This is a made-up handbook for a fictional software company with offices in Pune and Bengaluru. It exists so the
+RAG server has a realistic document to search. None of it is a real company's policy or legal advice.
+
+## About this handbook
+This handbook applies to all full-time employees in India. Interns and contractors follow their own agreements, but
+the code of conduct and the information security rules apply to them too. The People team owns this document and
+reviews it every January. If a rule here conflicts with your offer letter, your offer letter wins. Questions go to
+people@example.com.
+
+## Working hours and attendance
+The standard work week is Monday to Friday, 40 hours. Core hours are 11:00 to 16:00 IST: everyone should be reachable
+during core hours, and meetings should be booked inside them. Outside core hours you can plan your own day. Teams that
+support customers in other time zones agree their own rota with their manager. Attendance is not tracked by the hour,
+but please mark planned absences in the HR portal so your team can see them.
+
 ## Leave policy
-Full-time employees get 24 days of paid annual leave per calendar year. Up to 5 unused days can be carried into the next year.
+Full-time employees get 24 days of paid annual leave per calendar year. Up to 5 unused days can be carried into the
+next year; anything above that lapses on 31 March. Annual leave is earned at 2 days per month, so new joiners get a
+pro-rated amount in their first year. Unused annual leave is not paid out while you are employed, but any balance is
+paid out when you leave the company.
 
-## Remote work
-Employees may work remotely up to 3 days a week with their manager's approval. Core hours are 11:00 to 16:00 IST.
+Apply for annual leave in the HR portal at least 2 weeks ahead for 3 or more days in a row, and at least 2 working
+days ahead for shorter breaks. Your manager approves or declines within 3 working days.
 
-## Equipment
-Laptops are replaced every 3 years. Raise a ticket with IT support for repairs.
+### Sick leave
+You get 12 days of paid sick leave per year. Sick leave does not carry over. For more than 2 sick days in a row, upload
+a doctor's note to the HR portal when you are back. If you fall ill during annual leave, those days can be changed to
+sick leave with a doctor's note.
+
+### Casual leave
+You get 6 days of casual leave per year for personal errands at short notice. Casual leave can be taken in half days
+and does not carry over.
+
+### Public holidays
+The company observes 12 public holidays a year. The list is published in December for the next year and includes
+Republic Day (26 January), Independence Day (15 August) and Gandhi Jayanti (2 October). Up to 2 of the 12 are
+floating holidays that you choose yourself from a list of regional festivals.
+
+### Parental leave
+Birthing parents get 26 weeks of paid maternity leave, in line with the Maternity Benefit Act. Non-birthing parents
+get 4 weeks of paid parental leave, to be taken within 6 months of the birth or adoption. Adoptive parents of a child
+under 3 months get 12 weeks of paid leave. You can return part-time (3 days a week) for up to 2 months after parental
+leave, with full pay.
+
+### Other leave
+Bereavement leave is 5 paid days for the death of an immediate family member and 2 days for other relatives. Marriage
+leave is 3 paid days, once during your employment. Unpaid leave of up to 3 months can be requested after 1 year of
+service; it needs approval from your manager and the People team.
+
+## Remote and hybrid work
+Employees may work remotely up to 3 days a week with their manager's approval. Teams agree on at least 2 shared office
+days a week. Fully remote arrangements are possible for some roles and need approval from the department head.
+Working from another country needs written approval from the People team at least 4 weeks in advance and is limited
+to 30 days a year, for tax and data protection reasons.
+
+When working remotely you must use the company VPN, keep your camera on for team meetings where practical, and work
+from a place where others cannot see your screen. The company pays a home-office allowance of INR 1,500 per month for
+internet costs, added to your salary.
+
+## Travel policy
+All business travel must be approved by your manager before you book. Book flights and hotels through the company's
+travel desk (travel@example.com) at least 7 days ahead where possible.
+
+Flights: economy class for all trips within India and for international flights under 6 hours. Premium economy is
+allowed for international flights over 6 hours. Hotels: up to INR 6,000 per night in metro cities (Mumbai, Delhi,
+Bengaluru, Chennai, Kolkata, Hyderabad, Pune) and up to INR 4,000 per night elsewhere in India. International hotel
+limits are set by the travel desk for each city.
+
+Daily allowance for meals and local transport is INR 1,200 per day in India. For international trips it is USD 60 per
+day. Use app cabs or metro for local travel; airport cabs are reimbursed at actual cost.
+
+## Expenses and reimbursement
+Submit expense claims in the expense tool within 30 days of spending the money, with an itemised receipt for anything
+above INR 500. Claims older than 90 days are not reimbursed. Approved claims are paid with the next monthly salary.
+
+Your manager approves claims up to INR 25,000. Claims above INR 25,000 also need approval from the finance team.
+Alcohol, personal entertainment, fines and traffic tickets are not reimbursed. Team dinners need the manager's
+approval beforehand, and the company covers up to INR 1,500 per person.
+
+## Equipment and IT
+Every employee gets a laptop on their first day. Laptops are replaced every 3 years, or earlier if IT confirms they can
+no longer be repaired. Raise a ticket with IT support for repairs at it-support@example.com or through the IT portal.
+IT aims to reply within 4 working hours and to provide a loaner laptop within 1 working day if yours needs repair.
+
+You can claim up to INR 10,000 once every 2 years for home-office equipment such as a monitor, chair or keyboard.
+Company laptops must not be used by family members, and personal software needs IT approval.
+
+A lost or stolen laptop or phone must be reported to IT within 24 hours so it can be locked and wiped remotely. For
+theft, also file a police report and send IT the report number.
+
+## Information security and data protection
+Use the company password manager and turn on two-factor authentication for every work account. Never share passwords,
+including with IT: IT will never ask for them. Lock your screen whenever you step away.
+
+Customer data may only be stored in approved company systems. Do not copy customer data to personal devices, personal
+email or unapproved cloud storage. Customer personal data must not be pasted into public AI tools; use the approved
+internal AI assistant instead.
+
+Report suspected phishing emails with the "Report phishing" button in your email client, or forward them to
+security@example.com. Report any security incident, such as a lost device, a wrongly sent email with customer data or
+a suspected breach, to the security team within 2 hours of noticing it. Everyone completes security training when
+they join and once a year after that.
+
+## Code of conduct
+Treat colleagues, customers and partners with respect. Gifts from vendors or customers worth more than INR 2,000 must
+be declared to your manager, and cash gifts must never be accepted. Any outside job or business needs written approval
+from the People team so we can check for conflicts of interest. Speaking to the media on the company's behalf is only
+allowed for the communications team.
+
+## Prevention of sexual harassment (POSH)
+The company has zero tolerance for sexual harassment. In line with the POSH Act, 2013, an Internal Committee handles
+complaints confidentially. Complaints can be raised with any committee member or at posh@example.com, ideally within 3
+months of the incident. The committee completes its inquiry within 90 days. Retaliation against anyone who raises a
+complaint is itself a serious breach of this handbook. Everyone completes POSH training every year.
+
+## Pay and payroll
+Salaries are paid on the last working day of each month. Payslips are available in the HR portal. The company
+contributes to the Employees' Provident Fund as required by law. Tax declarations for the financial year must be
+submitted in the HR portal by 30 April, and proof of investments by 31 January.
+
+## Benefits
+Health insurance covers you, your spouse or partner, your children and up to 2 parents, for up to INR 5,00,000 a
+year. The company pays the full premium for you, your partner and your children; parents' premiums are deducted from
+salary. Every employee also gets an annual health check-up and access to a free, confidential counselling service.
+
+The wellness allowance is INR 12,000 per year for gym memberships, sports classes or fitness equipment. Meals are
+provided in the office on shared office days.
+
+## Learning and development
+Each employee has a learning budget of INR 40,000 per year for courses, certifications, books and conferences. Unused
+budget does not carry over. You can take up to 5 working days a year as learning days for courses or conferences;
+these do not count against annual leave. Certifications needed for your role are paid for in full and do not use the
+learning budget.
+
+## Performance reviews and promotions
+Performance reviews happen twice a year, in April and October. You write a self-review, your manager writes a review,
+and you discuss both in a one-to-one meeting. Ratings are on a 5-point scale. Salary revisions take effect from 1
+April each year, based on the April review.
+
+Promotions are considered in the April cycle. Your manager nominates you with written examples of your work at the
+next level, and a promotion panel decides. You can also ask your manager to discuss a promotion case with you at any
+time.
+
+## Onboarding and probation
+New joiners are assigned a buddy for their first 3 months. The first week covers setup, security training, POSH
+training and meeting the team. Probation lasts 6 months. Your manager reviews your progress at 3 months and confirms
+your employment at 6 months; probation can be extended once, by up to 3 months. During probation the notice period
+is 15 days.
+
+## Notice period and leaving
+After probation the notice period is 60 days for all employees. Notice can be shortened if your manager agrees, or
+bought out by paying the remaining days. Return your laptop, ID card and any other company equipment on your last day.
+The full and final settlement, including any unused annual leave, is paid within 45 days of your last working day.
+
+## Who to contact
+People team (leave, policies, benefits): people@example.com. IT support: it-support@example.com. Security incidents:
+security@example.com. Travel bookings: travel@example.com. Payroll questions: payroll@example.com. POSH complaints:
+posh@example.com.
 `;
 function chunkText(text, chunkSize=800, overlap=120){
   if (chunkSize <= 0) throw new Error("chunk_size must be positive");
@@ -1137,7 +1317,7 @@ function chunkText(text, chunkSize=800, overlap=120){
   }
   return chunks;
 }
-const STOP = new Set("a an the of to in on for and or is are do does did how what when who many much can be get with by at it its this that your my per as from up".split(" "));
+const STOP = new Set("a an the of to in on for and or is are do does did how what when who many much can be get with by at it its this that your my per as from up i me".split(" "));
 const toks = s => (s.toLowerCase().match(/[a-z0-9]+/g)||[]).filter(w => !STOP.has(w));
 function bm25(chunks, q, k1=1.5, b=0.75){
   const docs = chunks.map(c => toks(c.text)), N = docs.length, avg = docs.reduce((a,d)=>a+d.length,0)/Math.max(N,1);
@@ -1163,13 +1343,69 @@ function jsonHL(o){
     .replace(/:\s(&quot;.*?&quot;)/g,': <span class="s">$1</span>')
     .replace(/:\s(-?\d+\.?\d*)/g,': <span class="n">$1</span>');
 }
+/* light markdown for chat answers: escape, then **bold**, `code`, links, "- " bullets */
+function mdLite(t){
+  return esc(t || "")
+    .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
+    .replace(/`([^`]+)`/g, '<span class="mono">$1</span>')
+    .replace(/(https?:\/\/[^\s)\]<]*[^\s)\].,;:!?<])/g, '<a href="$1" target="_blank" rel="noopener">$1</a>')
+    .replace(/^\s*[-*]\s+/gm, "• ");
+}
+
+/* ---- the handbook on the right: blocks with their position in the whitespace-collapsed text (what chunk_text sees) */
+const DOC_FLAT = HANDBOOK.replace(/^﻿/,"").split(/\s+/).filter(Boolean).join(" ");
+const DOC_BLOCKS = (() => {
+  const out = []; let cursor = 0;
+  HANDBOOK.split(/\n\s*\n/).forEach(raw => {
+    raw.split("\n").reduce((acc, line) => {   // headings become their own block; following lines stay one paragraph
+      if (/^#{1,3}\s/.test(line)) { acc.push(line); acc.push(""); } else acc[acc.length-1] = (acc[acc.length-1] + " " + line).trim();
+      return acc;
+    }, [""]).filter(x => x.trim()).forEach(part => {
+      const flat = part.split(/\s+/).filter(Boolean).join(" ");
+      const at = DOC_FLAT.indexOf(flat, cursor);
+      const start = at >= 0 ? at : cursor;
+      cursor = start + flat.length;
+      const h = part.match(/^(#{1,3})\s+(.*)$/);
+      out.push({start, end: start + flat.length, html: h ? `<div class="dh h${h[1].length}">${esc(h[2])}</div>` : `<p>${esc(part)}</p>`});
+    });
+  });
+  return out;
+})();
+function docRender(ranges){   // ranges: [{start, end, label}] in DOC_FLAT positions
+  const view = $("#doc-view"), labelled = new Set();
+  view.innerHTML = DOC_BLOCKS.map((b, i) => {
+    const hits = (ranges||[]).filter(r => r.start < b.end && b.start < r.end);
+    if (!hits.length) return b.html;
+    const fresh = hits.filter(h => !labelled.has(h)); fresh.forEach(h => labelled.add(h));   // label each passage once, on its first block
+    const lab = fresh.map(h => h.label).join(" · ");
+    return b.html.replace(/^<(p|div)( class="([^"]*)")?>/, (m, tag, _c, cls) => `<${tag} class="${cls ? cls + " " : ""}hit" data-b="${i}">${lab ? `<span class="hitlabel">${esc(lab)}</span>` : ""}`);
+  }).join("");
+  const first = view.querySelector(".hit");
+  view.scrollTop = first ? Math.max(0, first.offsetTop - 12) : 0;
+}
+function rangesFromSteps(steps){   // docs-rag search_docs results -> where each returned chunk sits in the handbook
+  const out = [];
+  steps.filter(s => s.server === "docs-rag" && s.tool === "search_docs" && s.output).forEach(s => {
+    const found = [...String(s.output).matchAll(/"text":\s*"((?:[^"\\]|\\.)*)"[\s\S]*?"score":\s*(-?[\d.]+)/g)];
+    found.forEach((m, k) => {
+      let txt; try { txt = JSON.parse(`"${m[1]}"`); } catch(e) { txt = m[1]; }
+      const flat = txt.split(/\s+/).filter(Boolean).join(" ");
+      let at = DOC_FLAT.indexOf(flat);
+      if (at < 0) at = DOC_FLAT.indexOf(flat.slice(0, 80));
+      if (at >= 0) out.push({start: at, end: at + flat.length, label: `retrieved #${k+1} · score ${(+m[2]).toFixed(2)}`});
+    });
+  });
+  return out;
+}
+
+/* ---- under the hood: chunking + BM25 for the last handbook question */
 let mcpChunks = [], mcpLast = null;
 function mcpRechunk(){
   const size = +$("#mcp-size").value, ov = Math.min(+$("#mcp-ov").value, size-10);
   $("#mcp-size-v").textContent = size; $("#mcp-ov-v").textContent = ov;
-  try { mcpChunks = chunkText($("#mcp-doc").value, size, ov); } catch(e){ mcpChunks = []; }
-  $("#mcp-chunks-h").textContent = `Chunks · ${mcpChunks.length} from ${$("#mcp-file").value}`;
-  renderChunks();
+  try { mcpChunks = chunkText(HANDBOOK, size, ov); } catch(e){ mcpChunks = []; }
+  $("#mcp-chunks-h").textContent = `Chunks · ${mcpChunks.length} from company_handbook.md`;
+  if (mcpLast) mcpRank(mcpLast.q); else renderChunks();
 }
 function renderChunks(){
   const top = mcpLast ? mcpLast.ranked.filter(r=>r.score>0).slice(0,4).map(r=>r.i) : [];
@@ -1177,93 +1413,106 @@ function renderChunks(){
     const rank = top.indexOf(i);
     return `<div class="chunk ${rank===0?"top":""}"><div class="h"><span>chunk ${i} · chars ${c.start}–${c.end}</span><span>${rank>=0?`rank ${rank+1} · bm25 ${mcpLast.ranked.find(r=>r.i===i).score.toFixed(3)}`:""}</span></div>${mcpLast?highlight(c.text, mcpLast.q):esc(c.text)}</div>`;
   }).join("") || `<p class="src">No text.</p>`;
+  const firstTop = $("#mcp-chunks .chunk.top");
+  $("#mcp-chunks").scrollTop = firstTop ? Math.max(0, firstTop.offsetTop - 8) : 0;
 }
-function mcpRun(){
-  const q = $("#mcp-q").value.trim(); if (!q) return;
-  const t0 = now();
+function mcpRank(q){
   const ranked = bm25(mcpChunks, q);
-  const ms = now() - t0;
   mcpLast = {q, ranked};
-  const file = $("#mcp-file").value || "document.md";
-  const hits = ranked.filter(r=>r.score>0).slice(0,4).map(r => ({source:file, chunk:r.i, score:+r.score.toFixed(4), text:mcpChunks[r.i].text}));
-  const rpc = {
+  const hits = ranked.filter(r=>r.score>0).slice(0,4).map(r => ({source:"company_handbook.md", chunk:r.i, score:+r.score.toFixed(4), text:mcpChunks[r.i].text}));
+  $("#mcp-qline").innerHTML = `Ranking for: <b>${esc(q)}</b>`;
+  $("#mcp-rpc").innerHTML = jsonHL({
     request:{jsonrpc:"2.0", id:7, method:"tools/call", params:{name:"search_docs", arguments:{query:q, k:4}}},
     response:{jsonrpc:"2.0", id:7, result:{content:[{type:"text", text:`${hits.length} result(s)`}], structuredContent:{result:hits.map(h=>({...h, text:h.text.length>90?h.text.slice(0,90)+"…":h.text}))}, isError:false}}
-  };
-  $("#mcp-rpc").innerHTML = jsonHL(rpc);
+  });
   renderChunks();
-  const ans = $("#mcp-answer"), pills = $("#mcp-pills");
-  if (!hits.length) {
-    ans.textContent = "search_docs returned nothing relevant. The system prompt tells the agent to say it doesn't know rather than guess.";
-    pills.innerHTML = `<span class="pill a">0 hits</span><span class="pill">${ms.toFixed(2)} ms</span>`; return;
-  }
-  // pick the best sentence inside the top chunk, skipping markdown heading lines
-  const topText = mcpChunks[hits[0].chunk].text, qt = new Set(toks(q));
-  const docSents = $("#mcp-doc").value.split("\n").filter(l => l.trim() && !/^\s*#/.test(l.replace(/^\uFEFF/,"")))
-    .flatMap(l => l.split(/(?<=[.!?])\s+/)).map(x => x.split(/\s+/).filter(Boolean).join(" ")).filter(Boolean);
-  let cands = docSents.filter(x => topText.includes(x.slice(0, 40)));
-  if (!cands.length) cands = topText.split(/(?<=[.!?])\s+/);
-  const sent = cands.map(s => ({s, n:toks(s).filter(t=>qt.has(t)).length})).sort((a,b)=>b.n-a.n)[0].s;
-  const recorded = /annual leave/i.test(q) && /24 days/.test($("#mcp-doc").value);
-  ans.innerHTML = (recorded
-    ? `<b>Recorded agent answer (from the README session):</b>\n24 days of paid annual leave per year; up to 5 unused days carry over [company_handbook.md].\n\n`
-    : "") + `<b>Best-matching sentence (in-browser, not an LLM):</b>\n${esc(sent)} [${esc(file)}]`;
-  pills.innerHTML = `<span class="pill g">${hits.length} chunk(s)</span><span class="pill">search ${ms.toFixed(2)} ms</span><span class="pill">top bm25 ${hits[0].score}</span>`;
+  return hits;
 }
 (function mcpInit(){
-  $("#mcp-doc").value = HANDBOOK;
-  ["#mcp-size","#mcp-ov"].forEach(s => $(s).addEventListener("input", () => { mcpRechunk(); if (mcpLast) mcpRun(); }));
-  $("#mcp-doc").addEventListener("input", () => { mcpLast = null; mcpRechunk(); });
-  $("#mcp-file").addEventListener("input", mcpRechunk);
-  $("#mcp-run").addEventListener("click", mcpRun);
-  $("#mcp-q").addEventListener("keydown", e => { if (e.key==="Enter") mcpRun(); });
-  const qs = ["How many days of annual leave do employees get?","What are the core hours?","How often are laptops replaced?","Who handles laptop repairs?"];
-  $("#mcp-chips").innerHTML = qs.map(q=>`<button class="chip">${esc(q)}</button>`).join("");
-  $$("#mcp-chips .chip").forEach(c => c.addEventListener("click", () => { $("#mcp-q").value = c.textContent; mcpRun(); }));
+  ["#mcp-size","#mcp-ov"].forEach(s => $(s).addEventListener("input", mcpRechunk));
+  docRender([]);
   mcpRechunk();
 })();
 
-/* live MCP agent: docs-rag, DuckDuckGo and weather MCP servers on my Space */
+/* ---- live MCP agent as a chat: docs-rag, DuckDuckGo and weather MCP servers on my Space */
 const AG_SERVER_PILL = {"docs-rag":"g","duckduckgo":"","weather":"a"};
 function agStep(st, i){
   const args = esc(JSON.stringify(st.arguments||{}));
   const bad = st.error || st.is_error;
   const out = st.error ? st.error : (st.output||"");
-  return `<div class="chunk ${i===0?"top":""}"><div class="h"><span><span class="pill ${AG_SERVER_PILL[st.server]??""}">${esc(st.server)}</span> <b>${esc(st.tool)}</b></span><span>${st.ms??"?"} ms${bad?' · <span style="color:var(--bad)">error</span>':""}${st.output_chars>1500?` · ${st.output_chars} chars`:""}</span></div><div class="mono" style="font-size:12px;margin:6px 0">args ${args}</div><pre class="json" style="max-height:180px;overflow:auto;white-space:pre-wrap;margin:0">${esc(out)}</pre></div>`;
+  return `<div class="chunk"><div class="h"><span><span class="pill ${AG_SERVER_PILL[st.server]??""}">${esc(st.server)}</span> <b>${esc(st.tool)}</b></span><span>${st.ms??"?"} ms${bad?' · <span style="color:var(--bad)">error</span>':""}${st.output_chars>1500?` · ${st.output_chars} chars`:""}</span></div><div class="mono" style="font-size:12px;margin:6px 0">args ${args}</div><pre class="json" style="max-height:180px;overflow:auto;white-space:pre-wrap;margin:0">${esc(out)}</pre></div>`;
+}
+function chatAdd(log, who, html, cls=""){
+  const d = document.createElement("div");
+  d.className = `msg ${who} ${cls}`.trim();
+  d.innerHTML = `<span class="who">${who === "user" ? "You" : esc(log.dataset.ai || "AI")}</span>${html}`;
+  log.appendChild(d);
+  if (!log._follow) {   // keep the newest message in view, including when a "thinking" bubble is replaced by the answer
+    log._follow = new MutationObserver(() => { log.scrollTop = log.scrollHeight; });
+    log._follow.observe(log, {childList: true, subtree: true});
+  }
+  log.scrollTop = log.scrollHeight;
+  return d;
 }
 let agBusy = false;
 async function agRun(){
   const q = $("#ag-q").value.trim(); if (!q || agBusy) return;
-  const ans = $("#ag-answer"), steps = $("#ag-steps"), pills = $("#ag-pills");
-  if (!CONFIG.mcpApi) { ans.textContent = "The live agent isn't configured."; return; }
+  const log = $("#ag-log");
+  chatAdd(log, "user", `<div class="txt">${esc(q)}</div>`);
+  $("#ag-q").value = "";
+  if (!CONFIG.mcpApi) { chatAdd(log, "ai", `<div class="txt">The live agent isn't configured on this copy of the page.</div>`); return; }
   agBusy = true; $("#ag-run").disabled = true;
-  ans.textContent = "Running the agent… The first question after a quiet spell can take up to a minute while the server wakes up.";
-  steps.innerHTML = `<p class="src">Waiting for the agent…</p>`; pills.innerHTML = "";
+  const pending = chatAdd(log, "ai", `<div class="txt">Thinking: choosing MCP tools<span class="dots"></span></div><div class="src" style="margin-top:4px">The first question after a quiet spell can take up to a minute while my server wakes up.</div>`, "pending");
   const t0 = now();
   try {
     const r = await fetch(CONFIG.mcpApi.replace(/\/$/,"") + "/ask", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({question:q})});
     const d = await r.json().catch(() => ({}));
     if (!r.ok) {
-      ans.textContent = d.detail || `The server answered ${r.status}.`;
-      steps.innerHTML = `<p class="src">No tool calls.</p>`;
-      pills.innerHTML = `<span class="pill r">HTTP ${r.status}</span>`; return;
+      pending.classList.remove("pending");
+      pending.innerHTML = `<span class="who">${esc(log.dataset.ai)}</span><div class="txt">${esc(d.detail || `The server answered ${r.status}.`)}</div><div class="pills"><span class="pill r">HTTP ${r.status}</span></div>`;
+      return;
     }
     const st = d.steps || [];
-    steps.innerHTML = st.length ? st.map(agStep).join("") : `<p class="src">The agent answered without calling a tool.</p>`;
-    ans.innerHTML = esc(d.answer).replace(/(https?:\/\/[^\s)\]]*[^\s)\].,;:!?])/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
     const used = [...new Set(st.map(s => s.server))];
-    pills.innerHTML = used.map(s => `<span class="pill ${AG_SERVER_PILL[s]??""}">${esc(s)}</span>`).join("")
+    const ranges = rangesFromSteps(st);
+    const pills = used.map(s => `<span class="pill ${AG_SERVER_PILL[s]??""}">${esc(s)}</span>`).join("")
       + `<span class="pill">${st.length} tool call(s)</span>`
-      + (d.tokens ? `<span class="pill">${d.tokens.input + d.tokens.output} tokens · ${d.tokens.requests} LLM calls</span>` : "")
+      + (d.tokens ? `<span class="pill">${d.tokens.input + d.tokens.output} tokens</span>` : "")
       + `<span class="pill">${((d.elapsed_ms ?? (now()-t0))/1000).toFixed(1)} s</span><span class="pill">${esc(d.model||"")}</span>`;
+    pending.classList.remove("pending");
+    pending.innerHTML = `<span class="who">${esc(log.dataset.ai)}</span><div class="txt">${mdLite(d.answer)}</div><div class="pills">${pills}</div>`
+      + (st.length ? `<details><summary>${st.length} MCP tool call(s): see the arguments and raw results</summary>${st.map(agStep).join("")}</details>` : `<div class="src">Answered without calling a tool.</div>`);
+    if (used.includes("docs-rag")) {
+      docRender(ranges);
+      $("#doc-note").innerHTML = ranges.length ? `Highlighted: the ${ranges.length} passage(s) <span class="mono">search_docs</span> returned for “${esc(q)}”.` : `<span class="mono">search_docs</span> ran, but returned nothing that matches this handbook.`;
+      mcpRank(q);
+    } else {
+      docRender([]);
+      $("#doc-note").textContent = `Not used for “${q}”: the agent answered from ${used.length ? used.join(" and ") : "its own knowledge"}.`;
+    }
   } catch (e) {
-    ans.textContent = "Couldn't reach the agent server. It may be waking up; try again in a minute.";
-    steps.innerHTML = `<p class="src">No tool calls.</p>`;
-    pills.innerHTML = `<span class="pill r">network error</span>`;
+    // server unreachable: fall back to an in-browser keyword search of the handbook, clearly marked
+    const hits = mcpRank(q);
+    pending.classList.remove("pending");
+    if (hits.length) {
+      const c = mcpChunks[hits[0].chunk], qt = new Set(toks(q));
+      docRender([{start: c.start, end: c.end, label: "best BM25 match (in your browser)"}]);
+      // the two consecutive whole sentences in that chunk that share the most words with the question
+      const sents = c.text.split(/(?<=[.!?])\s+/).slice(c.start ? 1 : 0).filter(x => /^[A-Z#]/.test(x));
+      const sc = x => toks(x).filter(t => qt.has(t)).length;
+      let bi = 0; sents.forEach((x, i) => { if (sc(x) + sc(sents[i+1]||"") > sc(sents[bi]) + sc(sents[bi+1]||"")) bi = i; });
+      const passage = sents.slice(bi, bi + 2).join(" ").replace(/#+\s*/g, "") || c.text;
+      $("#doc-note").textContent = "Highlighted: the best keyword match found in your browser while the server was unreachable.";
+      pending.innerHTML = `<span class="who">${esc(log.dataset.ai)}</span><div class="txt">I couldn't reach my agent server (it may be waking up; try again in a minute). Meanwhile, here's the most relevant handbook passage, found by keyword search in your browser (no LLM):\n\n<i>${esc(passage)}</i></div><div class="pills"><span class="pill r">server unreachable</span><span class="pill">offline BM25</span></div>`;
+    } else {
+      pending.innerHTML = `<span class="who">${esc(log.dataset.ai)}</span><div class="txt">I couldn't reach my agent server. It may be waking up; please try again in a minute.</div><div class="pills"><span class="pill r">network error</span></div>`;
+    }
   } finally { agBusy = false; $("#ag-run").disabled = false; }
 }
 (function agInit(){
-  const qs = ["How many days of annual leave do employees get?","What is the latest stable Python release?","What's the weather in Goa right now?","How many leave days do I get, and what's the forecast for Manali next weekend?"];
+  const log = $("#ag-log"); log.dataset.ai = "Agent";
+  chatAdd(log, "ai", `<div class="txt">Hi! I can answer from the company handbook on the right, search the web, or check the weather. Try one of the questions below, or ask your own.</div>`);
+  const qs = ["How many sick days do I get, and do they carry over?","What's the hotel limit for a business trip to Mumbai?","How long is probation, and what's the notice period?","I lost my laptop. What should I do?","What is the latest stable Python release?","What's the weather in Goa right now?","How many leave days do I get, and what's the forecast for Manali next weekend?"];
   $("#ag-chips").innerHTML = qs.map(q=>`<button class="chip">${esc(q)}</button>`).join("");
   $$("#ag-chips .chip").forEach(c => c.addEventListener("click", () => { $("#ag-q").value = c.textContent; agRun(); }));
   $("#ag-run").addEventListener("click", agRun);
@@ -1316,7 +1565,8 @@ function parseResults(text){
   }
   return out;
 }
-let blLast = null;
+let blLast = null, blBusy = false;
+const BL_FULL = "Give me a full analysis of my report: what is out of range, what to eat, and which exercise is safe.";
 function blRouteFor(q){  // mirrors sections_for_query() in crew_runner.py
   q = q.toLowerCase().trim();
   if (!q) return "all four agents";
@@ -1328,11 +1578,12 @@ function blRouteFor(q){  // mirrors sections_for_query() in crew_runner.py
   if (has(["out of range","out-of-range","abnormal","which results","what is wrong"])) return "the abnormal findings agent";
   return "the doctor agent, answering only your question";
 }
-async function runBlood(buf, fileName){
-  blLast = {buf: buf.slice(0), fileName};
+/* load a report: steps 1-4 run in the browser, then a summary message in the chat. No backend call yet. */
+async function loadReport(buf, fileName){
+  const log = $("#bl-log");
   $$("#bl-stages div").forEach((d,i)=>stage(i,"","—"));
-  $("#bl-table tbody").innerHTML = ""; $("#bl-pills").innerHTML = ""; $("#bl-text").textContent = "…"; $("#bl-agent").textContent = "—";
-  if (!window.pdfjsLib) { $("#bl-text").textContent = "pdf.js failed to load (check your connection)."; return; }
+  $("#bl-table tbody").innerHTML = ""; $("#bl-pills").innerHTML = ""; $("#bl-text").textContent = "…";
+  if (!window.pdfjsLib) { $("#bl-text").textContent = "pdf.js failed to load (check your connection)."; chatAdd(log, "ai", `<div class="txt">I couldn't load the PDF reader. Please check your connection and reload the page.</div>`); return false; }
   try {
     let t = now();
     const bytes = buf.byteLength;
@@ -1340,72 +1591,109 @@ async function runBlood(buf, fileName){
     const tLoad = now() - t;
     stage(0,"done",`${(bytes/1024).toFixed(0)} KB · ${pages} page(s)`);
     stage(1,"done",`${text.length} chars · ${tLoad.toFixed(0)} ms`);
-    const capped = text.length > 3000 ? text.slice(0,3000) : text;
-    $("#bl-text").textContent = capped + (text.length > 3000 ? `\n\n[… truncated at 3,000 chars, as tools.py does. ${text.length - 3000} chars dropped]` : "");
-    await sleep(150);
+    $("#bl-text").textContent = (text.length > 3000 ? text.slice(0,3000) : text) + (text.length > 3000 ? `\n\n[… truncated at 3,000 chars, as tools.py does. ${text.length - 3000} chars dropped]` : "");
     t = now();
     const rows = parseResults(text);
     stage(2, rows.length ? "done" : "skip", `${rows.length} results · ${(now()-t).toFixed(1)} ms`);
-    await sleep(150);
     const counts = {Normal:0, Low:0, High:0, Limit:0};
     rows.forEach(r => counts[r.status]++);
-    stage(3, rows.length ? "done" : "skip", `${counts.Low+counts.High} out of range · ${counts.Limit} at a limit`);
+    stage(3, rows.length ? "done" : "skip", `${counts.Low+counts.High} out of range · ${counts.Limit} at limit`);
     $("#bl-table-h").textContent = `Parsed results · ${fileName}`;
     $("#bl-table tbody").innerHTML = rows.length ? rows.map(r =>
       `<tr><td>${esc(r.name)}</td><td class="n">${r.value}</td><td>${esc(r.unit)}</td><td>${esc(r.range)}</td><td><span class="flag ${r.status}">${r.status==="Limit"?"at limit":r.status.toLowerCase()}</span>${r.labFlag?` <span style="color:var(--muted)">lab: ${esc(r.labFlag)}</span>`:""}</td></tr>`).join("")
       : `<tr><td colspan="5" style="color:var(--muted)">No "name value unit range" rows found. The agents would still read the raw text.</td></tr>`;
     $("#bl-pills").innerHTML = `<span class="pill g">${counts.Normal} normal</span><span class="pill r">${counts.Low} low</span><span class="pill r">${counts.High} high</span><span class="pill a">${counts.Limit} at limit</span>`;
-    await sleep(150);
-    const query = ($("#bl-q").value || "").trim() || "Give me a full analysis of my report: what is out of range, what to eat, and which exercise is safe.";
-    if (CONFIG.bloodApi) {
-      stage(4,"","calling backend…");
-      $("#bl-agent").textContent = blRouteFor($("#bl-q").value) === "all four agents"
-        ? "Sent to the FastAPI backend. Four agents (doctor, abnormal findings, nutritionist, exercise coach) run one after another, paced to stay inside Groq's free token limit. This takes about 1 to 2 minutes."
-        : "Sent to the FastAPI backend. Your question goes to " + blRouteFor($("#bl-q").value) + ". This usually takes 10 to 30 seconds.";
-      const fd = new FormData(); fd.append("file", new Blob([buf],{type:"application/pdf"}), fileName); fd.append("query", query);
-      try {
-        const r = await fetch(CONFIG.bloodApi.replace(/\/$/,"") + "/analyze", {method:"POST", body:fd});
-        const j = await r.json();
-        if (!r.ok) { stage(4,"skip", r.status === 429 ? "daily limit reached" : "error " + r.status); $("#bl-agent").textContent = j.detail || JSON.stringify(j); return; }
-        stage(4,"done", "agents finished");
-        const names = {answer:"Doctor agent · your question", doctor_report:"Doctor agent", abnormal_info:"Abnormal findings agent", nutrition_plan:"Nutritionist agent", exercise_routine:"Exercise coach agent"};
-        const linkify = t => esc(t).replace(/https?:\/\/[^\s<)]+/g, u => `<a href="${u}" target="_blank" rel="noopener" style="color:var(--accent)">${u}</a>`);
-        $("#bl-agent").innerHTML = Object.keys(names).filter(k => j[k]).map(k => `<b style="color:var(--accent)">${names[k]}</b>\n${linkify(j[k])}`).join("\n\n");
-      } catch(e) { stage(4,"skip","backend unreachable"); $("#bl-agent").textContent = "The backend didn't respond: " + (e.message||e); }
-    } else {
-      stage(4,"skip","backend not connected");
-      $("#bl-agent").innerHTML = `<span class="mono" style="font-size:12px">POST /analyze  multipart/form-data\n  file  = ${esc(fileName)} (${(bytes/1024).toFixed(0)} KB)\n  query = "${esc(query)}"\n\n→ pdfplumber reads the text (capped at 3,000 chars)\n→ code parses every result and flags it against the report\'s own ranges\n→ 4 agents run in turn: doctor → abnormal findings → nutritionist → exercise coach\n→ each agent gets the flagged results plus its own curated knowledge (food notes, exercise routine, reference links)</span>\n\n<span style="color:var(--muted)">Not run here because the agents need a Groq API key on a server. Clone the repo to run it, or I can demo it live in an interview.</span>`;
-    }
+    blLast = {buf: buf.slice(0), fileName};
+    const off = rows.filter(r => r.status === "Low" || r.status === "High");
+    const lim = rows.filter(r => r.status === "Limit");
+    const line = r => `• ${r.name}: ${r.value} ${r.unit} (${r.status === "Limit" ? "at the limit" : r.status.toLowerCase()}; report range ${r.range})`;
+    const summary = !rows.length
+      ? `I've read ${fileName} (${pages} page${pages>1?"s":""}), but I couldn't find test results laid out as "name value unit range". You can still ask a question; the agents read the raw text.`
+      : `I've read ${fileName} (${pages} page${pages>1?"s":""}) and checked ${rows.length} results against the ranges printed on the report.\n\n`
+        + (off.length ? `Out of range (${off.length}):\n${off.map(line).join("\n")}` : `All results are inside their ranges.`)
+        + (lim.length ? `\n\nExactly at a limit (${lim.length}):\n${lim.map(line).join("\n")}` : "")
+        + `\n\nAsk me anything about it, or tap "Full analysis" for all four agents.`;
+    chatAdd(log, "ai", `<div class="txt">${esc(summary)}</div>`);
+    return true;
   } catch(e) {
     stage(0,"skip","couldn't read PDF");
     $("#bl-text").textContent = "Couldn't read this PDF: " + (e.message||e);
+    chatAdd(log, "ai", `<div class="txt">I couldn't read this PDF: ${esc(e.message||String(e))}. Try one of the sample reports.</div>`);
+    return false;
   }
 }
+async function loadSample(path){
+  const r = await fetch(path); if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return loadReport(await r.arrayBuffer(), path.split("/").pop());
+}
+/* ask a question about the loaded report: POST /analyze with the PDF and the question */
+async function blAsk(qText){
+  const log = $("#bl-log");
+  const typed = (qText ?? $("#bl-q").value).trim();
+  if (blBusy) return;
+  const isFull = !typed || /^full analysis/i.test(typed);
+  const query = isFull ? BL_FULL : typed;
+  chatAdd(log, "user", `<div class="txt">${esc(isFull ? "Full analysis of my report, please." : typed)}</div>`);
+  $("#bl-q").value = ""; showRoute();
+  if (!blLast) {
+    chatAdd(log, "ai", `<div class="txt">No report loaded yet, so I'll use Sample 2 (CBC with lab flags).</div>`);
+    try { if (!(await loadSample("samples/report-2.pdf"))) return; } catch(e) { chatAdd(log, "ai", `<div class="txt">Couldn't load the sample report: ${esc(e.message)}</div>`); return; }
+  }
+  const route = blRouteFor(query);
+  if (!CONFIG.bloodApi) {
+    chatAdd(log, "ai", `<div class="txt"><span class="mono" style="font-size:12px">POST /analyze  multipart/form-data\n  file  = ${esc(blLast.fileName)}\n  query = "${esc(query)}"</span>\n\nThis question would go to ${esc(route)}. The backend isn't connected on this copy of the page, because the agents need a Groq API key on a server.</div>`);
+    return;
+  }
+  blBusy = true; $("#bl-ask").disabled = true;
+  const wait = route === "all four agents" ? "Four agents run one after another, paced for Groq's free token limit. This takes about 1 to 2 minutes." : "This usually takes 10 to 30 seconds.";
+  const pending = chatAdd(log, "ai", `<div class="txt">Asking ${esc(route)}<span class="dots"></span></div><div class="src" style="margin-top:4px">${wait}</div>`, "pending");
+  const t0 = now();
+  try {
+    const fd = new FormData(); fd.append("file", new Blob([blLast.buf.slice(0)],{type:"application/pdf"}), blLast.fileName); fd.append("query", query);
+    const r = await fetch(CONFIG.bloodApi.replace(/\/$/,"") + "/analyze", {method:"POST", body:fd});
+    const j = await r.json().catch(() => ({}));
+    pending.classList.remove("pending");
+    if (!r.ok) {
+      pending.innerHTML = `<span class="who">${esc(log.dataset.ai)}</span><div class="txt">${esc(r.status === 429 ? "Today's free analysis limit is used up. Please try again tomorrow." : (j.detail || `The server answered ${r.status}.`))}</div><div class="pills"><span class="pill r">HTTP ${r.status}</span></div>`;
+      return;
+    }
+    const names = {answer:"Doctor agent · your question", doctor_report:"Doctor agent", abnormal_info:"Abnormal findings agent", nutrition_plan:"Nutritionist agent", exercise_routine:"Exercise coach agent"};
+    const parts = Object.keys(names).filter(k => j[k]);
+    const body = parts.length > 1
+      ? parts.map(k => `<span class="agent-h">${names[k]}</span>${mdLite(j[k])}`).join("\n")
+      : (parts.length ? mdLite(j[parts[0]]) : esc("The agents returned no text."));
+    const who = parts.length === 1 ? names[parts[0]].replace(" · your question","") : `${parts.length} agents`;
+    pending.innerHTML = `<span class="who">${esc(who)}</span><div class="txt">${body}</div><div class="pills"><span class="pill g">${esc(route)}</span><span class="pill">${((now()-t0)/1000).toFixed(1)} s</span></div>`;
+  } catch(e) {
+    pending.classList.remove("pending");
+    pending.innerHTML = `<span class="who">${esc(log.dataset.ai)}</span><div class="txt">My analysis server didn't respond (it may be waking up). Please try again in a minute.</div><div class="pills"><span class="pill r">network error</span></div>`;
+  } finally { blBusy = false; $("#bl-ask").disabled = false; }
+}
+function showRoute(){
+  const q = $("#bl-q").value.trim();
+  $("#bl-route").textContent = q ? `This question goes to ${blRouteFor(q)}.` : (blLast ? `Report loaded: ${blLast.fileName}. An empty question runs all four agents.` : "Load a report, then ask a question.");
+}
 (function bloodInit(){
-  const qs = ["What is my haemoglobin range?","Is my platelet count okay?","What should I eat?","Which exercise is safe for me?","Which results are out of range?"];
+  const log = $("#bl-log"); log.dataset.ai = "Report assistant";
+  chatAdd(log, "ai", `<div class="txt">Hi! Pick a sample report or drop a PDF on the right. I'll read it and check every result against the report's own ranges, and then you can ask me anything about it.</div>`);
+  const qs = ["Full analysis (all four agents)","Which results are out of range?","What is my haemoglobin range?","Is my platelet count okay?","What should I eat?","Which exercise is safe for me?"];
   $("#bl-chips").innerHTML = qs.map(q => `<button class="chip">${esc(q)}</button>`).join("");
-  const showRoute = () => { const q = $("#bl-q").value; $("#bl-route").textContent = (q.trim() ? "This question goes to " : "Empty question: ") + blRouteFor(q) + (blRouteFor(q)==="all four agents" ? " run (doctor, abnormal findings, nutritionist, exercise coach)." : "."); };
-  const ask = async () => {
-    if (blLast) return runBlood(blLast.buf.slice(0), blLast.fileName);
-    const r = await fetch("samples/report-2.pdf"); runBlood(await r.arrayBuffer(), "report-2.pdf");
-  };
-  $$("#bl-chips .chip").forEach(c => c.addEventListener("click", () => { $("#bl-q").value = c.textContent; showRoute(); ask(); }));
+  $$("#bl-chips .chip").forEach(c => c.addEventListener("click", () => blAsk(c.textContent)));
   $("#bl-q").addEventListener("input", showRoute);
-  $("#bl-q").addEventListener("keydown", e => { if (e.key === "Enter") ask(); });
-  $("#bl-ask").addEventListener("click", ask);
+  $("#bl-q").addEventListener("keydown", e => { if (e.key === "Enter") blAsk(); });
+  $("#bl-ask").addEventListener("click", () => blAsk());
   $$("[data-sample]").forEach(b => b.addEventListener("click", async () => {
-    try {
-      const r = await fetch(b.dataset.sample); if (!r.ok) throw new Error(r.status);
-      runBlood(await r.arrayBuffer(), b.dataset.sample.split("/").pop());
-    } catch(e) { $("#bl-text").textContent = "Couldn't load the sample file: " + e.message; }
+    try { await loadSample(b.dataset.sample); showRoute(); }
+    catch(e) { chatAdd($("#bl-log"), "ai", `<div class="txt">Couldn't load the sample file: ${esc(e.message)}</div>`); }
   }));
   const drop = $("#bl-drop"), file = $("#bl-file");
+  const take = async f => { if (f) { await loadReport(await f.arrayBuffer(), f.name); showRoute(); } };
   drop.addEventListener("click", () => file.click());
-  file.addEventListener("change", async () => { const f = file.files[0]; if (f) runBlood(await f.arrayBuffer(), f.name); });
+  file.addEventListener("change", () => take(file.files[0]));
   drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); });
   drop.addEventListener("dragleave", () => drop.classList.remove("over"));
-  drop.addEventListener("drop", async e => { e.preventDefault(); drop.classList.remove("over"); const f = e.dataTransfer.files[0]; if (f) runBlood(await f.arrayBuffer(), f.name); });
-  $("#bl-mode-note").textContent = CONFIG.bloodApi ? "The first run after a quiet spell can take about 30 seconds while the server wakes up." : "The backend isn't connected on this copy of the page, so step 5 shows the request the agents would receive.";
+  drop.addEventListener("drop", e => { e.preventDefault(); drop.classList.remove("over"); take(e.dataTransfer.files[0]); });
+  $("#bl-mode-note").textContent = CONFIG.bloodApi ? "The first answer after a quiet spell can take about 30 seconds while the server wakes up." : "The backend isn't connected on this copy of the page, so the chat shows the request the agents would receive.";
 })();
 
 /* =========================================================
@@ -1576,8 +1864,8 @@ function link(){
       if (performance.memory) set("v-heap", (performance.memory.usedJSHeapSize/1048576).toFixed(0), "mb"); }
     requestAnimationFrame(loop); })(last);
   let runs = 0; const bump = () => set("v-runs", ++runs);
-  ["#gw-send","#mcp-run","#ln-run"].forEach(q => document.querySelector(q)?.addEventListener("click", bump));
-  document.querySelectorAll("#gw-chips, #mcp-chips, #ln-chips, [data-sample], #ner-mode").forEach(el => el.addEventListener("click", bump));
+  ["#gw-send","#ag-run","#bl-ask","#ln-run"].forEach(q => document.querySelector(q)?.addEventListener("click", bump));
+  document.querySelectorAll("#gw-chips, #ag-chips, #bl-chips, #ln-chips, [data-sample], #ner-mode").forEach(el => el.addEventListener("click", bump));
 })();
 
 /* =========================================================
