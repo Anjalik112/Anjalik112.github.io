@@ -5,7 +5,7 @@
 <meta name="color-scheme" content="dark">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Anjali Kulkarni · AI Engineer</title>
-<meta name="description" content="AI engineer in Mumbai. LLM gateways, an AML alert-triage agent, MCP agents, RAG and medical NLP, each with a demo you can run in the browser.">
+<meta name="description" content="AI engineer in Mumbai. TokenSaver (an LLM cost router), an AML alert-triage agent, MCP agents, RAG and medical NLP, each with a demo you can run in the browser.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
@@ -485,7 +485,7 @@ footer{padding:44px 0 56px}
 <header class="hero wrap" id="top">
   <div class="eyebrow"><span class="dot"></span>&nbsp; AI Engineer · Mumbai, India</div>
   <h1>I build LLM systems, <em>then I measure them.</em></h1>
-  <p class="lead">Two years of shipping AI to production: a multilingual speech and translation pipeline at EG Allied, and now sensor-data software at Insightsilica. On the side I build AI systems end to end: an AML alert-triage agent, a cost-aware LLM gateway, MCP agents, RAG, and medical NLP. Every project below has a demo you can run in this tab.</p>
+  <p class="lead">Two years of shipping AI to production: a multilingual speech and translation pipeline at EG Allied, and now sensor-data software at Insightsilica. On the side I build AI systems end to end: an AML alert-triage agent, TokenSaver (a cost-aware LLM router), MCP agents, RAG, and medical NLP. Every project below has a demo you can run in this tab.</p>
   <div class="btns">
     <a class="btn primary" href="#projects">Try the demos</a>
     <a class="btn" href="resume.pdf" target="_blank" rel="noopener">Résumé (PDF)</a>
@@ -599,15 +599,15 @@ footer{padding:44px 0 56px}
     <article class="proj" id="p-gateway">
       <div class="proj-top">
         <div class="proj-left">
-          <div class="ptitle"><span class="num">02</span><h3>Cost-aware LLM gateway</h3><span class="badge live"><span class="dot"></span>Live</span></div>
-          <p class="pitch">Send a prompt and watch it go to the cheapest model that can answer it, fall back when a provider goes down, then come back from cache for $0.</p>
+          <div class="ptitle"><span class="num">02</span><h3>TokenSaver · LLM cost router</h3><span class="badge live"><span class="dot"></span>Live</span></div>
+          <p class="pitch">Most prompts don't need the biggest model: in my eval, the 20B model matched the 120B model's accuracy at 58% of the cost. TokenSaver sends each prompt to the cheapest model that can answer it, falls back when a provider goes down, and answers repeats from cache for $0. Try it, then switch a provider off.</p>
           <p class="stack">Prompt tiering → model routing → provider fallback → Redis cache → daily budget. Real eval numbers, chaos switches.</p>
           <div class="plinks"><a class="tlink" href="#lab-gateway">Open lab <span>→</span></a><a class="tlink muted" href="https://github.com/Anjalik112/llm-cost-gateway" target="_blank" rel="noopener">GitHub ↗</a></div>
         </div>
         <div class="proj-right">
           <div class="qwrap">
             <div class="claim-label">Proves this line on the résumé</div>
-            <p class="quote">“Built a cost-aware LLM gateway in FastAPI that routes each prompt to the cheapest capable model across Groq and Gemini, with provider fallback, Redis response caching, a daily budget cap and per-call token, cost and latency logging; on a 60-call eval, the 20B model matched the 120B model's accuracy at 58% of the cost.”</p>
+            <p class="quote">“Built TokenSaver, a cost-aware LLM gateway in FastAPI that routes each prompt to the cheapest capable model across Groq and Gemini, with provider fallback, Redis response caching, a daily budget cap and per-call token, cost and latency logging; on a 60-call eval, the 20B model matched the 120B model's accuracy at 58% of the cost.”</p>
             <div class="qsrc">Personal project · LLM infrastructure</div>
           </div>
         </div>
