@@ -649,35 +649,35 @@ footer{padding:44px 0 56px}
       <div class="proj-top">
         <div class="proj-left">
           <div class="ptitle"><span class="num">03</span><h3>MCP agent + RAG server</h3><span class="badge live"><span class="dot"></span>Live</span></div>
-          <p class="pitch">Ask the live agent anything and watch it pick an MCP server: my RAG server for the company handbook, DuckDuckGo for live web facts, or a weather server for forecasts. Every tool call, its arguments and its result are shown.</p>
-          <p class="stack">question → agent (OpenAI Agents SDK, Groq) → picks docs-rag · DuckDuckGo · weather MCP tools over stdio → grounded answer with sources. Plus an in-browser view of how the RAG server chunks and ranks a document.</p>
+          <p class="pitch">Ask the live agent anything and watch it choose among seven MCP servers: my RAG server over five company documents, DuckDuckGo and Wikipedia, weather, time zones, and two servers I wrote (currency rates and India's public holidays). One question can use several; every tool call, its arguments and its result are shown.</p>
+          <p class="stack">question → agent (OpenAI Agents SDK, Groq) → picks tools from 7 MCP servers over stdio → answer citing file › section. Retrieval measured on a 45-question eval. Plus an in-browser view of how the RAG server chunks and ranks a document.</p>
           <div class="plinks"><a class="tlink" href="#lab-mcp">Open lab <span>→</span></a><a class="tlink muted" href="https://github.com/Anjalik112/mcp-browser-agent" target="_blank" rel="noopener">GitHub ↗</a></div>
         </div>
         <div class="proj-right">
           <div class="qwrap">
             <div class="claim-label">Proves this line on the résumé</div>
-            <p class="quote">“Built a RAG server on the Model Context Protocol (FastMCP, ChromaDB, MiniLM embeddings) exposing ingest, search and source-listing tools, used by agents built on the OpenAI Agents SDK and mcp-use alongside Playwright and web-search MCP servers; runs on Groq's free tier and plugs into Claude Desktop.”</p>
+            <p class="quote">“Built a RAG server on the Model Context Protocol (FastMCP, ChromaDB, MiniLM) with hybrid BM25 + vector search, section-level citations and a minimum-score cutoff chosen from a 45-question eval (98% of answers in the top 4), and found and fixed a stale-chunk bug in it; an OpenAI Agents SDK agent uses it with six other MCP servers, two of which I wrote, and in a 20-question live check answered 14 of 15 correctly and declined 4 of 5 questions the documents couldn't answer.”</p>
             <div class="qsrc">Personal project · Agents & retrieval</div>
           </div>
         </div>
       </div>
       <div class="lab" id="lab-mcp">
-        <div class="incident"><div class="claim-label">A decision worth asking me about</div><p class="broke"><b>Re-ingesting a folder must not duplicate chunks.</b> Each chunk's ID is a hash of its file name, position and opening text, and chunks are written with upsert, so running ingest again overwrites instead of appending. A unit test checks this.</p></div>
-        <p class="lab-note"><b>Runs on my server:</b> an OpenAI Agents SDK agent on Groq, connected over stdio to three MCP servers: <span class="mono">docs-rag</span> (my RAG server, holding the company handbook shown on the right), <span class="mono">duckduckgo-mcp-server</span> for the web and <span class="mono">mcp-weather-server</span> (Open-Meteo). Ask about the handbook and the passages it was answered from light up on the right. Ask something that needs more than one server, and it calls several.</p>
+        <div class="incident"><div class="claim-label">A bug I found in my own RAG store</div><p class="broke"><b>Editing a policy left the old version searchable.</b> Each chunk's ID included its opening text, so a changed chunk got a new ID and the upsert never overwrote the old one; the agent could quote outdated policy. Now a file's chunks are deleted before it is re-ingested, and a regression test that fails on the old code checks it.</p></div>
+        <p class="lab-note"><b>Runs on my server:</b> an OpenAI Agents SDK agent on Groq, connected over stdio to seven MCP servers: <span class="mono">docs-rag</span> (my RAG server: hybrid BM25 + MiniLM search over five documents, the handbook shown on the right plus an IT policy, a travel policy, a product FAQ and a benefits PDF), DuckDuckGo, Wikipedia, weather (Open-Meteo), time zones, and two I wrote: <span class="mono">currency</span> (ECB rates) and <span class="mono">holidays</span> (India). Handbook passages used in an answer light up on the right. Ask something that needs more than one server, and it calls several.</p>
         <div class="grid2 chatgrid">
           <div class="panel chatpanel">
             <h4>Chat with the agent</h4>
             <div class="chatlog" id="ag-log"></div>
             <div class="chips" id="ag-chips"></div>
-            <div class="chatin"><input type="text" id="ag-q" placeholder="Ask about the handbook, the web, or the weather"><button class="btn small primary" id="ag-run">Send</button></div>
+            <div class="chatin"><input type="text" id="ag-q" placeholder="Ask about company policies, the web, weather, time, currency or holidays"><button class="btn small primary" id="ag-run">Send</button></div>
           </div>
           <div class="panel docpanel">
             <h4 id="doc-h">sample_docs/company_handbook.md</h4>
-            <div class="docnote" id="doc-note">The document the RAG server searches. Passages used in an answer are highlighted.</div>
+            <div class="docnote" id="doc-note">One of the five documents the RAG server searches. Handbook passages used in an answer are highlighted.</div>
             <div class="docview" id="doc-view"></div>
           </div>
         </div>
-        <p class="lab-note mt"><b>Under the hood, in your browser:</b> how the RAG server splits this handbook into chunks and ranks them for your last handbook question. <span class="mono">chunk_text()</span> is ported line for line from <span class="mono">rag/chunking.py</span> (repo default 800 / 120 characters). The real server ranks chunks with MiniLM embeddings in ChromaDB; <b>this view uses BM25 keyword ranking instead</b>, so it runs without a server.</p>
+        <p class="lab-note mt"><b>Under the hood, in your browser:</b> how the RAG server splits this handbook into chunks and ranks them for your last handbook question. <span class="mono">chunk_text()</span> is ported line for line from <span class="mono">rag/chunking.py</span> (repo default 800 / 120 characters). The real server first splits at headings, then ranks chunks with hybrid search (BM25 + MiniLM embeddings in ChromaDB, merged by reciprocal rank fusion); <b>this view uses BM25 only</b>, so it runs without a server.</p>
         <div class="grid2">
           <div>
             <div class="row" style="gap:22px">
@@ -1438,7 +1438,7 @@ function mcpRank(q){
 })();
 
 /* ---- live MCP agent as a chat: docs-rag, DuckDuckGo and weather MCP servers on my Space */
-const AG_SERVER_PILL = {"docs-rag":"g","duckduckgo":"","weather":"a"};
+const AG_SERVER_PILL = {"docs-rag":"g","duckduckgo":"","weather":"a","currency":"a","holidays":"g","time":"","wikipedia":""};
 function agStep(st, i){
   const args = esc(JSON.stringify(st.arguments||{}));
   const bad = st.error || st.is_error;
@@ -1487,7 +1487,13 @@ async function agRun(){
       + (st.length ? `<details><summary>${st.length} MCP tool call(s): see the arguments and raw results</summary>${st.map(agStep).join("")}</details>` : `<div class="src">Answered without calling a tool.</div>`);
     if (used.includes("docs-rag")) {
       docRender(ranges);
-      $("#doc-note").innerHTML = ranges.length ? `Highlighted: the ${ranges.length} passage(s) <span class="mono">search_docs</span> returned for “${esc(q)}”.` : `<span class="mono">search_docs</span> ran, but returned nothing that matches this handbook.`;
+      const others = [...new Set(st.filter(s => s.server === "docs-rag" && s.tool === "search_docs")
+        .flatMap(s => [...String(s.output || "").matchAll(/"source":\s*"([^"]+)"/g)].map(m => m[1])))].filter(f => f !== "company_handbook.md");
+      const elsewhere = others.length ? ` Also used: <span class="mono">${others.map(esc).join(", ")}</span> (not shown here).` : "";
+      $("#doc-note").innerHTML = ranges.length
+        ? `Highlighted: the ${ranges.length} handbook passage(s) <span class="mono">search_docs</span> returned for “${esc(q)}”.${elsewhere}`
+        : (others.length ? `The answer came from <span class="mono">${others.map(esc).join(", ")}</span>, not the handbook shown here.`
+                         : `<span class="mono">search_docs</span> found nothing relevant, so the agent should say the documents don't cover it.`);
       mcpRank(q);
     } else {
       docRender([]);
@@ -1514,8 +1520,8 @@ async function agRun(){
 }
 (function agInit(){
   const log = $("#ag-log"); log.dataset.ai = "Agent";
-  chatAdd(log, "ai", `<div class="txt">Hi! I can answer from the company handbook on the right, search the web, or check the weather. Try one of the questions below, or ask your own.</div>`);
-  const qs = ["How many sick days do I get, and do they carry over?","What's the hotel limit for a business trip to Mumbai?","How long is probation, and what's the notice period?","I lost my laptop. What should I do?","What is the latest stable Python release?","What's the weather in Goa right now?","How many leave days do I get, and what's the forecast for Manali next weekend?"];
+  chatAdd(log, "ai", `<div class="txt">Hi! I can answer from five company documents (the handbook is on the right), search the web or Wikipedia, check weather and time zones, convert currencies and list India's public holidays. Try a question below, or ask your own.</div>`);
+  const qs = ["How many sick days do I get, and do they carry over?","What's the hotel limit in London in rupees, and what time is it there now?","Which public holidays fall during a Goa trip from 1 to 10 March 2026, and what's the weather in Goa now?","What does policy IT-SEC-07 say about USB drives?","How much is a year of the Ledgerly Growth plan in US dollars?","Who was Ada Lovelace?","What is the latest stable Python release?","What is the company's dress code?"];
   $("#ag-chips").innerHTML = qs.map(q=>`<button class="chip">${esc(q)}</button>`).join("");
   $$("#ag-chips .chip").forEach(c => c.addEventListener("click", () => { $("#ag-q").value = c.textContent; agRun(); }));
   $("#ag-run").addEventListener("click", agRun);
