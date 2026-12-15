@@ -5,7 +5,7 @@
 <meta name="color-scheme" content="dark">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Anjali Kulkarni · AI Engineer</title>
-<meta name="description" content="AI engineer in Mumbai. LLM gateways, MCP agents, RAG, medical NLP and fraud detection, each with a demo you can run in the browser.">
+<meta name="description" content="AI engineer in Mumbai. LLM gateways, an AML alert-triage agent, MCP agents, RAG and medical NLP, each with a demo you can run in the browser.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
@@ -485,7 +485,7 @@ footer{padding:44px 0 56px}
 <header class="hero wrap" id="top">
   <div class="eyebrow"><span class="dot"></span>&nbsp; AI Engineer · Mumbai, India</div>
   <h1>I build LLM systems, <em>then I measure them.</em></h1>
-  <p class="lead">Two years of shipping AI to production: a multilingual speech and translation pipeline at EG Allied, and now sensor-data software at Insightsilica. On the side I build AI systems end to end: fraud detection with an investigator agent, a cost-aware LLM gateway, MCP agents, RAG, and medical NLP. Every project below has a demo you can run in this tab.</p>
+  <p class="lead">Two years of shipping AI to production: a multilingual speech and translation pipeline at EG Allied, and now sensor-data software at Insightsilica. On the side I build AI systems end to end: an AML alert-triage agent, a cost-aware LLM gateway, MCP agents, RAG, and medical NLP. Every project below has a demo you can run in this tab.</p>
   <div class="btns">
     <a class="btn primary" href="#projects">Try the demos</a>
     <a class="btn" href="resume.pdf" target="_blank" rel="noopener">Résumé (PDF)</a>
@@ -530,65 +530,68 @@ footer{padding:44px 0 56px}
     <h2 class="stitle">Systems, running right now</h2>
     <p class="ssub">Each one takes about a minute to understand and longer to break. Start with the first.</p>
 
-    <!-- 01 FRAUDSHIELD -->
+    <!-- 01 AML ALERT TRIAGE AGENT -->
     <article class="proj" id="p-fraud">
       <div class="proj-top">
         <div class="proj-left">
-          <div class="ptitle"><span class="num">01</span><h3>FraudShield: scams, laundering rings and an AI investigator</h3><span class="badge live"><span class="dot"></span>Live</span></div>
-          <p class="pitch">Paste a suspicious SMS and a fine-tuned Indian-language model tells you if it's a scam. Then pick a money-laundering case found by a graph model and watch an AI agent investigate it, cite its evidence and recommend a suspicious-activity report.</p>
-          <p class="stack">Live: MuRIL fine-tuned on English, Hinglish and Hindi SMS, tested on 418 real SMS, with an LLM check · XGBoost with 26 graph features on 5M bank transfers · LangGraph agent with 6 tools, a citation verifier and human approval. FastAPI on Hugging Face, Groq.</p>
+          <div class="ptitle"><span class="num">01</span><h3>AML Alert Triage Agent</h3><span class="badge live"><span class="dot"></span>Live</span></div>
+          <p class="pitch">Anti-money-laundering systems flag far more transfers than are real, and analysts close most alerts by hand. I built an LLM agent that investigates each alert, then tested whether it should make the escalate-or-close call. It shouldn't: given the base rate, it anchored on it. So the agent gathers and cites the evidence, a calibrated model decides, and an analyst approves. Pick a case and watch it work.</p>
+          <p class="stack">LangGraph agent with 6 tools, a citation verifier and analyst approval · calibrated gradient-boosting decision model · alerts from XGBoost with 26 graph features on 5M bank transfers (IBM AMLworld) · FastAPI on Hugging Face, Groq. Side module: Hinglish scam-SMS classifier (MuRIL).</p>
           <div class="plinks"><a class="tlink" href="#lab-fraud">Open lab <span>→</span></a><a class="tlink muted" href="https://github.com/Anjalik112/fraudshield" target="_blank" rel="noopener">GitHub ↗</a></div>
         </div>
         <div class="proj-right">
           <div class="qwrap">
             <div class="claim-label">Proves this line on the résumé</div>
-            <p class="quote">“Built FraudShield, an end-to-end fraud system: a leakage-checked XGBoost fraud model (PaySim), a MuRIL scam-SMS classifier that I re-trained after it missed 65% of 418 real scam SMS (macro-F1 0.57 → 0.77, 94% of scams caught, with an LLM confirming before blocking), graph features that raised laundering PR-AUC from 0.05 to 0.47 on 5M transfers, and a LangGraph investigator whose findings feed a calibrated decision model (89.4% vs 83.1% for the rule on 472 cases).”</p>
-            <div class="qsrc">Personal project · Fraud and AML</div>
+            <p class="quote">“Built an AML alert-triage agent: a LangGraph investigator whose escalate-or-close decisions anchored on the base rate, so I moved the decision to a calibrated model fed by the agent's tool findings (89.4% vs 83.1% correct for the rule on 472 held-out cases, McNemar p = 4e-5), with the agent writing cited reports for analyst approval. The alerts come from XGBoost with graph features that raised laundering PR-AUC from 0.05 to 0.47 on 5M transfers.”</p>
+            <div class="qsrc">Personal project · AML and LLM agents</div>
           </div>
         </div>
       </div>
       <div class="lab" id="lab-fraud">
 
         <div class="panel" style="margin-bottom:14px">
-          <h4>Live · is this SMS a scam?</h4>
-          <p class="src" style="margin:0 0 10px">Runs on my server: MuRIL (<span class="mono">google/muril-base-cased</span>) fine-tuned on 2,918 messages in 11 classes, with temperature scaling. <span class="mono">gpt-oss-120b</span> double-checks it: with the v2 model it confirms every "scam" verdict before it is shown; with v1 it checks safe-looking messages that contain a link or phone number. On 418 real SMS, v2 + confirmation catches 94% of scams (v1 alone: 35%). The examples are written in the style of Indian SMS.</p>
-          <textarea id="fs-sms" rows="3" style="width:100%"></textarea>
-          <div class="row" style="margin-top:8px"><div class="chips" id="fs-sms-chips" style="flex:1;margin:0"></div><button class="btn small primary" id="fs-sms-run">Check message</button></div>
-          <div id="fs-sms-out" class="mt"><p class="src">Pick an example or paste a message, then click Check message.</p></div>
-        </div>
-
-        <div class="panel" style="margin-bottom:14px">
-          <h4>Live · investigate a money-laundering case</h4>
-          <p class="src" style="margin:0 0 10px">Cases come from the graph model's alerts on 9–10 Sep in IBM's AMLworld data (synthetic bank transfers). Pick one: the facts load instantly. Then read the agent's saved report, or run the agent live and watch each tool call (about 1 minute, because of Groq's free tier).</p>
+          <h4>Live · triage an alert case</h4>
+          <p class="src" style="margin:0 0 10px">Each case is a group of alerts that share accounts, from the graph model's alerts on 9–10 Sep in IBM's AMLworld data (synthetic bank transfers; real laundering data is private). Pick one: the facts load instantly. Then read the agent's saved report, or run the agent live and watch each tool call it makes (about 1 minute, because of Groq's free tier).</p>
           <div class="chips" id="fs-cases" style="margin:0 0 10px"></div>
           <div id="fs-case"><p class="src">Loading cases…</p></div>
         </div>
 
+        <div class="panel" style="margin-bottom:14px"><h4>Should the agent decide? · all 472 cases, held-out</h4>
+          <p class="src" style="margin:0 0 10px"><b>First test, 8 cases:</b> once the agent was given each alert type's base rate, its decision matched the simple rule on all 8. On two innocent rings it listed the right counter-evidence ("long, steady history, many unflagged counterparties") and still recommended a suspicious-activity report. <b>The redesign:</b> the agent's tool findings (case shape, typologies, account behaviour, scores: 28 numbers, no labels) feed a calibrated gradient-boosting model that decides; the agent writes the cited report; an analyst approves.</p>
+          <div class="scroll"><table class="t"><thead><tr><th></th><th class="n">rule</th><th class="n">decision model</th></tr></thead><tbody>
+              <tr><td>correct decisions</td><td class="n">83.1%</td><td class="n"><b>89.4%</b></td></tr>
+              <tr><td>innocent rings closed</td><td class="n">0/9</td><td class="n"><b>7/9</b></td></tr>
+              <tr><td>laundering lone alerts caught</td><td class="n">22/79</td><td class="n"><b>54/79</b></td></tr>
+              <tr><td>calibration error (ECE)</td><td class="n">–</td><td class="n">0.031</td></tr>
+            </tbody></table></div>
+          <p class="src">10× repeated stratified 5-fold cross-validation, threshold chosen inside the training folds; McNemar p = 4e-5. Only 9 innocent rings exist, so that row is a small sample, and 8 agent cases is a first test, not a benchmark.</p>
+        </div>
+
         <div class="grid2">
-          <div class="panel"><h4>Laundering detection · test days, 862,792 transfers</h4>
+          <div class="panel"><h4>Where the alerts come from · 862,792 test transfers</h4>
             <div class="scroll"><table class="t"><thead><tr><th>XGBoost features</th><th class="n">PR-AUC</th><th class="n">F1</th><th class="n">top 500 real</th></tr></thead><tbody>
               <tr><td>transaction only</td><td class="n">0.051</td><td class="n">0.109</td><td class="n">79</td></tr>
               <tr><td>+ 18 graph features</td><td class="n">0.267</td><td class="n">0.335</td><td class="n">217</td></tr>
               <tr><td><b>+ 26 graph features</b></td><td class="n"><b>0.468</b></td><td class="n"><b>0.472</b></td><td class="n"><b>347</b></td></tr>
             </tbody></table></div>
             <p class="src">Graph features are computed only from earlier transfers, and the last days of the file were dropped because the simulator closes its laundering schemes there. Alerts joined into a case are 91% laundering; lone alerts 21%.</p></div>
-          <div class="panel"><h4>Real data check · IEEE-CIS card payments and Elliptic Bitcoin</h4>
+          <div class="panel"><h4>Does detection hold on real data? · IEEE-CIS cards, Elliptic Bitcoin</h4>
             <div class="scroll"><table class="t"><thead><tr><th>test</th><th class="n">PR-AUC</th><th class="n">F1</th></tr></thead><tbody>
               <tr><td>IEEE-CIS, XGBoost, later months (time split)</td><td class="n"><b>0.548</b></td><td class="n">0.534</td></tr>
               <tr><td>same model, random split (optimistic)</td><td class="n">0.832</td><td class="n">0.783</td></tr>
-              <tr><td>Elliptic, XGBoost (transaction features, 1 run)</td><td class="n"><b>0.779</b></td><td class="n">0.756</td></tr>
-              <tr><td>Elliptic, GraphSAGE GNN (5 seeds)</td><td class="n">0.586 ± 0.025</td><td class="n">0.616 ± 0.014</td></tr>
+              <tr><td>Elliptic, XGBoost (transaction features, 5 seeds)</td><td class="n"><b>0.780 ± 0.001</b></td><td class="n">0.765 ± 0.009</td></tr>
+              <tr><td>Elliptic, GraphSAGE GNN (5 seeds)</td><td class="n">0.582 ± 0.025</td><td class="n">0.616 ± 0.012</td></tr>
             </tbody></table></div>
             <p class="src">Real fraud is far harder than simulated fraud (PaySim: 0.994). A random split would have overstated IEEE-CIS by 0.28 PR-AUC. On Elliptic the GNN lost to XGBoost, as in the original paper, and every model fell to F1 ≈ 0.02 after a dark market shut down at step 43: that is why the project monitors drift.</p></div>
-          <div class="panel"><h4>Who decides · all 472 cases, held-out</h4>
-            <div class="scroll"><table class="t"><thead><tr><th></th><th class="n">rule</th><th class="n">decision model</th></tr></thead><tbody>
-              <tr><td>correct decisions</td><td class="n">83.1%</td><td class="n"><b>89.4%</b></td></tr>
-              <tr><td>innocent rings closed</td><td class="n">0/9</td><td class="n"><b>7/9</b></td></tr>
-              <tr><td>laundering lone alerts caught</td><td class="n">22/79</td><td class="n"><b>54/79</b></td></tr>
-              <tr><td>calibration error (ECE)</td><td class="n">–</td><td class="n">0.031</td></tr>
-            </tbody></table></div>
-            <p class="src">On 8 cases the LLM agent only matched the rule: once it saw the base rate, it anchored on it. So the agent's tool findings (case shape, typologies, account behaviour, scores) now feed a calibrated gradient-boosting model that decides; the agent writes the cited report; an analyst approves. 10× repeated 5-fold CV, McNemar p = 4e-5. Only 9 innocent rings exist, so that row is a small sample.</p></div>
         </div>
+        <div class="panel mt">
+          <h4>Side module · is this SMS a scam? (Hinglish and Hindi)</h4>
+          <p class="src" style="margin:0 0 10px">Runs on my server: MuRIL (<span class="mono">google/muril-base-cased</span>) fine-tuned on 2,918 messages in 11 classes, with temperature scaling. <span class="mono">gpt-oss-120b</span> double-checks it: with the v2 model it confirms every "scam" verdict before it is shown; with v1 it checks safe-looking messages that contain a link or phone number. On 418 real SMS, v2 + confirmation catches 94% of scams (v1 alone: 35%). The examples are written in the style of Indian SMS.</p>
+          <textarea id="fs-sms" rows="3" style="width:100%"></textarea>
+          <div class="row" style="margin-top:8px"><div class="chips" id="fs-sms-chips" style="flex:1;margin:0"></div><button class="btn small primary" id="fs-sms-run">Check message</button></div>
+          <div id="fs-sms-out" class="mt"><p class="src">Pick an example or paste a message, then click Check message.</p></div>
+        </div>
+
       </div>
     </article>
 
@@ -1915,7 +1918,7 @@ async function fsSms(){
           <p class="src">Calibrated with temperature scaling (T = 0.68). Its label confidence: ${(m.confidence*100).toFixed(1)}%.</p></div>
       </div>`;
   } catch (e) {
-    out.innerHTML = `<p class="src">Couldn't reach the FraudShield server. It may be waking up; try again in a minute.</p>`;
+    out.innerHTML = `<p class="src">Couldn't reach the triage server. It may be waking up; try again in a minute.</p>`;
   } finally { fsBusy = false; $("#fs-sms-run").disabled = false; }
 }
 
@@ -1961,7 +1964,7 @@ async function fsOpenCase(cid){
     const truth = () => { const t = d.truth; $("#fs-truth").innerHTML = `<b>Dataset label:</b> ${t.laundering ? `<span class="flag High">laundering</span>` : `<span class="flag Normal">not laundering</span>`} (${t.laundering_transfers} of ${t.transfers} transfers${t.patterns.length ? ", " + esc(t.patterns.join(", ")) : ""}). The agent never sees this.`; };
     if (d.saved_report) $("#fs-saved").addEventListener("click", () => { const s = d.saved_report; $("#fs-run").innerHTML = fsReport(s.report, `${s.model.split("/")[1]}, ${s.source}`); truth(); });
     $("#fs-live").addEventListener("click", () => fsInvestigate(cid, truth));
-  } catch (e) { box.innerHTML = `<p class="src">Couldn't reach the FraudShield server. It may be waking up; try again in a minute.</p>`; }
+  } catch (e) { box.innerHTML = `<p class="src">Couldn't reach the triage server. It may be waking up; try again in a minute.</p>`; }
 }
 
 async function fsInvestigate(cid, truth){
@@ -1985,7 +1988,7 @@ async function fsInvestigate(cid, truth){
       run.innerHTML = `<div class="panel mt">${head}${fsSteps(j.steps)}<div class="pills">${ver}<span class="pill">${u.llm_calls||0} LLM calls</span><span class="pill">${(u.tokens_in||0)+(u.tokens_out||0)} tokens</span><span class="pill">$${(u.usd||0).toFixed(4)}</span>${res.awaiting_approval?`<span class="pill a">SAR drafted: waits for an analyst's approval</span>`:""}</div></div>` + fsReport(res.report, `${fsBy(by)}, just now`);
       truth();
     }, 2000);
-  } catch (e) { run.innerHTML = `<div class="panel mt"><p class="src">Couldn't reach the FraudShield server.</p></div>`; $("#fs-live").disabled = false; }
+  } catch (e) { run.innerHTML = `<div class="panel mt"><p class="src">Couldn't reach the triage server.</p></div>`; $("#fs-live").disabled = false; }
 }
 
 (function fsInit(){
@@ -2001,7 +2004,7 @@ async function fsInvestigate(cid, truth){
       $("#fs-cases").innerHTML = d.cases.map(c => `<button class="chip" data-c="${c.case_id}" title="${c.n_transfers} transfers, base rate ${Math.round(c.hit_rate*100)}%">${c.case_id} · ${c.n_transfers === 1 ? "lone alert" : c.n_transfers + " transfers"}${c.has_saved_report ? " ★" : ""}</button>`).join("");
       $$("#fs-cases .chip").forEach(c => c.addEventListener("click", () => fsOpenCase(c.dataset.c)));
       $("#fs-case").innerHTML = `<p class="src">Pick a case. ★ = has a saved agent report from the evaluation.</p>`;
-    } catch (e) { loaded = false; $("#fs-case").innerHTML = `<p class="src">Couldn't reach the FraudShield server. It may be waking up (up to a minute); reopen this lab to try again.</p>`; }
+    } catch (e) { loaded = false; $("#fs-case").innerHTML = `<p class="src">Couldn't reach the triage server. It may be waking up (up to a minute); reopen this lab to try again.</p>`; }
   };
   document.getElementById("lab-fraud").addEventListener("labopen", loadCases);
   if (location.hash === "#lab-fraud") loadCases();   // the router already opened it before this ran
