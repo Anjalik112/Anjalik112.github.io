@@ -489,7 +489,7 @@ footer{padding:44px 0 56px}
 <header class="hero wrap" id="top">
   <div class="eyebrow"><span class="dot"></span>&nbsp; AI Engineer · Mumbai, India</div>
   <h1>I build LLM systems, <em>then I measure them.</em></h1>
-  <p class="lead">Two years of shipping AI to production: a multilingual speech and translation pipeline at EG Allied, and now sensor-data software at Insightsilica. On the side I build AI systems end to end: an AML alert-triage agent, TokenSaver (a cost-aware LLM router), MCP agents, RAG, and medical NLP. Every project below has a demo you can run in this tab.</p>
+  <p class="lead">Two years of shipping AI to production: a multilingual speech and translation pipeline at EG Allied, and now sensor-data software at Insightsilica with machine-learning analysis and an AI assistant that answers from the app's live state. On the side I build AI systems end to end: an AML alert-triage agent, TokenSaver (a cost-aware LLM router), MCP agents, RAG, and medical NLP. Every project below has a demo you can run in this tab.</p>
   <div class="btns">
     <a class="btn primary" href="#projects">Try the demos</a>
     <a class="btn" href="resume.pdf" target="_blank" rel="noopener">Résumé (PDF)</a>
@@ -816,7 +816,8 @@ footer{padding:44px 0 56px}
             <li>Desktop application: PySide6 app for semiconductor wafer temperature monitoring, covering sensor calibration, recipe and job management, and a job queue.</li>
             <li>Analysis tools: Range Analysis and Interpolated Range Analysis with two-pin time windows, rectangle and circle area selection, and per-sensor statistics from one shared statistics module.</li>
             <li>Visualization: Time Series and Wafer Map views with playback and live statistics; JSON export/import so recipes and jobs move between machines.</li>
-            <li>In-app assistant: built a RAG system over the software so users can ask any question about the platform and get an answer from its own documentation.</li>
+            <li>Machine-learning analysis: applied ML algorithms to the recorded sensor data, alongside the statistical analysis tools.</li>
+            <li>In-app AI assistant: answers questions about what is happening in the software right now, not just what the manual says. It reads the application's live state through tool calls and answers from it, and uses RAG over the user documentation as supporting guidance.</li>
           </ul>
         </div>
         <div class="tjob">
@@ -824,9 +825,9 @@ footer{padding:44px 0 56px}
           <div class="tj-d">Jan 2025 — May 2026</div>
           <ul>
             <!-- TODO Anjali: add languages supported, volume processed, latency or cost numbers -->
-            <li>Speech and text: multilingual translation pipeline with Deepgram for speech recognition and ElevenLabs for speech synthesis.</li>
+            <li>End-to-end speech pipeline: speech recognition (Deepgram ASR) → machine translation → speech synthesis (ElevenLabs TTS), so audio in one language comes out as audio in another.</li>
             <li>Images: added image translation to the same pipeline.</li>
-            <li>Cloud: ran the pipeline's services on AWS.</li>
+            <li>AWS: the pipeline's services ran on EC2, with audio, images and outputs stored in S3.</li>
           </ul>
         </div>
       </div>
