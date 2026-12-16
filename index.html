@@ -604,20 +604,20 @@ footer{padding:44px 0 56px}
       <div class="proj-top">
         <div class="proj-left">
           <div class="ptitle"><span class="num">02</span><h3>TokenSaver · LLM cost router</h3><span class="badge live"><span class="dot"></span>Live</span></div>
-          <p class="pitch">Most prompts don't need the biggest model: in my eval, the 20B model matched the 120B model's accuracy at 58% of the cost. TokenSaver sends each prompt to the cheapest model that can answer it, falls back when a provider goes down, and answers repeats from cache for $0. Try it, then switch a provider off.</p>
-          <p class="stack">Prompt tiering → model routing → provider fallback → Redis cache → daily budget. Real eval numbers, chaos switches.</p>
+          <p class="pitch">Most prompts don't need the biggest model. On 120 graded questions, a router I trained kept 95% of the 120B model's accuracy at 57% of its cost. TokenSaver sends each prompt to the cheapest model likely to get it right, falls back when a provider goes down, and answers repeats from cache for $0. Try it, then switch a provider off.</p>
+          <p class="stack">Learned router (MiniLM + logistic regression, trained on which model actually got each prompt right) → tier order chosen from the eval → provider fallback → Redis cache → daily budget. 120-question eval, graded in code, reasoning tokens counted in every cost.</p>
           <div class="plinks"><a class="tlink" href="#lab-gateway">Open lab <span>→</span></a><a class="tlink muted" href="https://github.com/Anjalik112/llm-cost-gateway" target="_blank" rel="noopener">GitHub ↗</a></div>
         </div>
         <div class="proj-right">
           <div class="qwrap">
             <div class="claim-label">Proves this line on the résumé</div>
-            <p class="quote">“Built TokenSaver, a cost-aware LLM gateway in FastAPI that routes each prompt to the cheapest capable model across Groq and Gemini, with provider fallback, Redis response caching, a daily budget cap and per-call token, cost and latency logging; on a 60-call eval, the 20B model matched the 120B model's accuracy at 58% of the cost.”</p>
+            <p class="quote">“Built TokenSaver, a cost-aware LLM gateway in FastAPI that routes each prompt to the cheapest capable model across Groq and Gemini, with provider fallback, Redis response caching, a daily budget cap and per-call token, cost and latency logging; on a 120-question eval graded in code, a learned router (MiniLM embeddings + logistic regression, 5-fold cross-validated) kept 95% of the strongest model's accuracy at 57% of its cost.”</p>
             <div class="qsrc">Personal project · LLM infrastructure</div>
           </div>
         </div>
       </div>
       <div class="lab" id="lab-gateway">
-        <p class="lab-note"><b>What runs here:</b> the routing rules, prices, cache key, fallback order and budget check are ported from <span class="mono">app/router.py</span>, <span class="mono">config.py</span> and <span class="mono">cache.py</span> and run in your browser. <b>What's recorded:</b> answers, costs and latencies for the 20 eval prompts are replayed from my real eval run (<span class="mono">evals/results.csv</span>). <span id="gw-mode-note">Other prompts are routed, but no model is called, because that needs an API key.</span></p>
+        <p class="lab-note"><b>What runs here:</b> the routing rules, prices, cache key, fallback order and budget check are ported from <span class="mono">app/router.py</span>, <span class="mono">config.py</span> and <span class="mono">cache.py</span> and run in your browser. <b>What's recorded:</b> answers, costs and latencies for 20 prompts from my first, small eval run are replayed here. The full 120-question results, with the learned router, are in the <a href="https://github.com/Anjalik112/llm-cost-gateway#results" target="_blank" rel="noopener">README</a>. <span id="gw-mode-note">Other prompts are routed, but no model is called, because that needs an API key.</span></p>
         <div class="grid2">
           <div>
             <textarea id="gw-prompt" rows="3" placeholder="Type a prompt, or pick one from the eval set below"></textarea>
@@ -1138,7 +1138,7 @@ function gwLog(r){
   $("#gw-evals tbody").innerHTML = Object.entries(by).map(([m,v]) =>
     `<tr><td>${m}</td><td class="n">${v.ok}/${v.n}</td><td class="n">${v.cost.toFixed(6)}</td><td class="n">${Math.round(v.lat/v.n)}</td></tr>`).join("");
   const s = by["openai/gpt-oss-20b"], l = by["openai/gpt-oss-120b"], g = by["gemini-3.5-flash-lite"];
-  $("#gw-insight").innerHTML = `On this set, the 20B model matched the 120B model's accuracy at <b>${Math.round(s.cost/l.cost*100)}%</b> of the cost and was faster. Flash-lite was cheapest in total but averaged <b>${(g.lat/g.n/1000).toFixed(1)} s</b> per answer, ${Math.round((g.lat/g.n)/(s.lat/s.n))}× slower, which is why it's a fallback rather than first choice.`;
+  $("#gw-insight").innerHTML = `On these 20 easier prompts, the 20B model matched the 120B model's accuracy at <b>${Math.round(s.cost/l.cost*100)}%</b> of the cost and was faster. Flash-lite was cheapest in total but averaged <b>${(g.lat/g.n/1000).toFixed(1)} s</b> per answer, ${Math.round((g.lat/g.n)/(s.lat/s.n))}× slower, which is why it's a fallback rather than first choice.`;
 })();
 
 /* =========================================================
