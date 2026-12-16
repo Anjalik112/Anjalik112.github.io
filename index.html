@@ -604,7 +604,7 @@ footer{padding:44px 0 56px}
       <div class="proj-top">
         <div class="proj-left">
           <div class="ptitle"><span class="num">02</span><h3>TokenSaver · LLM cost router</h3><span class="badge live"><span class="dot"></span>Live</span></div>
-          <p class="pitch">Most prompts don't need the biggest model. On 120 graded questions, a router I trained kept 95% of the 120B model's accuracy at 57% of its cost. Honest caveat: simply always using the 20B model gets 88% at 58%, and the gap is not significant (p = 0.36), so the router's value is the headroom it leaves for better routing. TokenSaver sends each prompt to the cheapest model likely to get it right, falls back when a provider goes down, and answers repeats from cache for $0. Try it, then switch a provider off.</p>
+          <p class="pitch">Most prompts don't need the biggest model. On 120 graded questions, a router I trained kept 95% of the 120B model's accuracy at 57% of its cost. Honest caveat: simply always using the 20B model gets 88% at 58%, and the gap is not significant (p = 0.36), so the router's value is the headroom it leaves for better routing. Each tier also comes from a different benchmark, so part of what the router learns is which benchmark a prompt looks like; the README flags this. TokenSaver sends each prompt to the cheapest model likely to get it right, falls back when a provider goes down, and answers repeats from cache for $0. Try it, then switch a provider off.</p>
           <p class="stack">Learned router (MiniLM + logistic regression, trained on which model actually got each prompt right) → tier order chosen from the eval → provider fallback → Redis cache → daily budget. 120-question eval, graded in code, reasoning tokens counted in every cost.</p>
           <div class="plinks"><a class="tlink" href="#lab-gateway">Open lab <span>→</span></a><a class="tlink muted" href="https://github.com/Anjalik112/llm-cost-gateway" target="_blank" rel="noopener">GitHub ↗</a></div>
         </div>
@@ -660,7 +660,7 @@ footer{padding:44px 0 56px}
         <div class="proj-right">
           <div class="qwrap">
             <div class="claim-label">Proves this line on the résumé</div>
-            <p class="quote">“Built a RAG server on the Model Context Protocol (FastMCP, ChromaDB, MiniLM) with hybrid BM25 + vector search, section-level citations and a minimum-score cutoff chosen from a 45-question eval (98% of answers in the top 4), and found and fixed a stale-chunk bug in it; an OpenAI Agents SDK agent uses it with six other MCP servers, two of which I wrote, and in a 20-question live check answered 14 of 15 correctly and declined 4 of 5 questions the documents couldn't answer.”</p>
+            <p class="quote">“Built a RAG server on the Model Context Protocol (FastMCP, ChromaDB, MiniLM) with hybrid BM25 + vector search, section-level citations and a minimum-score cutoff chosen from a 45-question eval (98% of answers in the top 4), and found and fixed a stale-chunk bug in it; an OpenAI Agents SDK agent uses it with six other MCP servers, two of which I wrote, and in a 20-question live smoke test answered 14 of 15 correctly and declined 4 of 5 questions the documents couldn't answer.”</p>
             <div class="qsrc">Personal project · Agents & retrieval</div>
           </div>
         </div>
@@ -823,7 +823,7 @@ footer{padding:44px 0 56px}
           <div class="tj-h"><b>EG Allied</b> <span>— AI/ML Intern → AI/ML Developer, Multilingual Translation Pipeline</span></div>
           <div class="tj-d">Jan 2025 — May 2026</div>
           <ul>
-            <li>End-to-end speech pipeline: speech recognition (Deepgram ASR) → machine translation → speech synthesis (ElevenLabs TTS), so audio in one language comes out as audio in another, across 12 languages, at about 300 ms speech-to-speech on live calls. In production on customers' platforms.</li>
+            <li>End-to-end speech pipeline: speech recognition (Deepgram ASR) → machine translation → speech synthesis (ElevenLabs TTS), so audio in one language comes out as audio in another, across 12 languages, at about 500–600 ms speech-to-speech on live calls. In production on customers' platforms.</li>
             <li>Images and video: added image and video translation to the same pipeline, used by 50+ customers.</li>
             <li>AWS: served as FastAPI REST services on EC2, with audio, images and outputs stored in S3.</li>
           </ul>
@@ -834,7 +834,7 @@ footer{padding:44px 0 56px}
         <div class="slabel" style="margin-top:34px">Education</div>
         <div class="edu1"><b>Maharashtra Institute of Technology, Aurangabad</b><span>B.Tech, Artificial Intelligence and Data Science</span></div>
         <div class="slabel" style="margin-top:30px">Toolbox</div>
-        <div class="edu1"><b>LLM / AI</b><span>RAG, MCP, LangGraph, LangChain, OpenAI Agents SDK, CrewAI, AWS Bedrock, LLM evaluation</span></div>
+        <div class="edu1"><b>LLM / AI</b><span>RAG, MCP, LangGraph, OpenAI Agents SDK, CrewAI, AWS Bedrock, LLM evaluation</span></div>
         <div class="edu1"><b>Backend</b><span>FastAPI, Celery, Redis, MongoDB, SQLite, DuckDB, Docker, AWS (EC2, S3, Bedrock), CI/CD</span></div>
       </aside>
     </div>
