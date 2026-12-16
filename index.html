@@ -212,6 +212,10 @@ pre.json .k{color:#f0a774} pre.json .s{color:#a8d5a2} pre.json .n{color:#93c5e8}
 .chatin{display:flex;gap:8px;margin-top:10px}
 .chatin input{flex:1;min-width:0}
 .docpanel h4{margin-bottom:4px}
+.doctabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.doctab{font:11.5px var(--mono);padding:3px 8px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink2);cursor:pointer}
+.doctab.on{border-color:var(--accent);color:var(--ink);background:var(--accent-soft)}
+.doctab b{display:inline-block;margin-left:5px;padding:0 5px;border-radius:8px;background:var(--accent);color:#fff;font-weight:600}
 .docnote{font-size:12.5px;color:var(--muted);margin-bottom:10px;min-height:18px}
 .docview{position:relative;height:470px;overflow-y:auto;font-size:13.5px;line-height:1.6;padding-right:8px;overscroll-behavior:contain}
 .docview .dh{color:var(--ink);font-weight:600;margin:14px 0 4px;padding:2px 6px;border-radius:6px}
@@ -663,7 +667,7 @@ footer{padding:44px 0 56px}
       </div>
       <div class="lab" id="lab-mcp">
         <div class="incident"><div class="claim-label">A bug I found in my own RAG store</div><p class="broke"><b>Editing a policy left the old version searchable.</b> Each chunk's ID included its opening text, so a changed chunk got a new ID and the upsert never overwrote the old one; the agent could quote outdated policy. Now a file's chunks are deleted before it is re-ingested, and a regression test that fails on the old code checks it.</p></div>
-        <p class="lab-note"><b>Runs on my server:</b> an OpenAI Agents SDK agent on Groq, connected over stdio to seven MCP servers: <span class="mono">docs-rag</span> (my RAG server: hybrid BM25 + MiniLM search over five documents, the handbook shown on the right plus an IT policy, a travel policy, a product FAQ and a benefits PDF), DuckDuckGo, Wikipedia, weather (Open-Meteo), time zones, and two I wrote: <span class="mono">currency</span> (ECB rates) and <span class="mono">holidays</span> (India). Handbook passages used in an answer light up on the right. Ask something that needs more than one server, and it calls several.</p>
+        <p class="lab-note"><b>Runs on my server:</b> an OpenAI Agents SDK agent on Groq, connected over stdio to seven MCP servers: <span class="mono">docs-rag</span> (my RAG server: hybrid BM25 + MiniLM search over five documents, the handbook, an IT policy, a travel policy, a product FAQ and a benefits PDF), DuckDuckGo, Wikipedia, weather (Open-Meteo), time zones, and two I wrote: <span class="mono">currency</span> (ECB rates) and <span class="mono">holidays</span> (India). All five documents are on the right; the passages used in an answer light up in whichever document they came from. Ask something that needs more than one server, and it calls several.</p>
         <div class="grid2 chatgrid">
           <div class="panel chatpanel">
             <h4>Chat with the agent</h4>
@@ -673,7 +677,8 @@ footer{padding:44px 0 56px}
           </div>
           <div class="panel docpanel">
             <h4 id="doc-h">sample_docs/company_handbook.md</h4>
-            <div class="docnote" id="doc-note">One of the five documents the RAG server searches. Handbook passages used in an answer are highlighted.</div>
+            <div class="doctabs" id="doc-tabs"></div>
+            <div class="docnote" id="doc-note">The five documents the RAG server searches. After an answer, the passages it used light up in whichever document they came from.</div>
             <div class="docview" id="doc-view"></div>
           </div>
         </div>
@@ -700,19 +705,19 @@ footer{padding:44px 0 56px}
         <div class="proj-left">
           <div class="ptitle"><span class="num">04</span><h3>Blood report analyzer</h3><span class="badge live"><span class="dot"></span>Live</span></div>
           <p class="pitch">Drop in a lab report PDF and watch it get read and checked against every reference range, then four AI agents (a doctor, an abnormal-findings specialist, a nutritionist and an exercise coach) each give their part of the analysis.</p>
-          <p class="stack">PDF → results parsed and flagged in code → 4 CrewAI agents: doctor, abnormal findings, nutritionist, exercise coach. Sample reports included.</p>
+          <p class="stack">PDF → results parsed and flagged in code (88/88 hand-labelled rows across 5 reports) → only the parsed table goes to the AI → 4 CrewAI agents → every answer checked in code: values must match the report, no medicines or diagnoses. Critical values and the disclaimer are added by code.</p>
           <div class="plinks"><a class="tlink" href="#lab-blood">Open lab <span>→</span></a><a class="tlink muted" href="https://github.com/Anjalik112/Blood-test-report" target="_blank" rel="noopener">GitHub ↗</a></div>
         </div>
         <div class="proj-right">
           <div class="qwrap">
             <div class="claim-label">Proves this line on the résumé</div>
-            <p class="quote">“Built a multi-agent blood-report analyzer: a FastAPI service where four CrewAI agents (doctor, abnormal findings, nutritionist, exercise coach) work from results parsed and flagged in code plus a curated nutrition, exercise and reference-link knowledge base; paced to fit Groq’s free-tier token limit and deployed on Hugging Face Spaces.”</p>
+            <p class="quote">“Built a multi-agent blood-report analyzer (FastAPI, CrewAI, Groq) where results are parsed and flagged in code: the rewritten parser reads 88 of 88 hand-labelled rows across five lab layouts, against 57% before. Only the parsed table reaches the LLM, never the patient's details; every answer is verified in code (values must match the report, no medicines, doses or diagnoses), and critical values trigger a code-written warning. Deployed on Hugging Face Spaces within Groq’s free tier.”</p>
             <div class="qsrc">Personal project · Medical AI</div>
           </div>
         </div>
       </div>
       <div class="lab" id="lab-blood">
-        <p class="lab-note"><b>How it works:</b> load a report on the right and your browser reads it (PDF text extraction with pdf.js, the 3,000-character cap from <span class="mono">tools.py</span>, the result parser and the range check). <b>When you ask a question,</b> the PDF and your question go to my FastAPI service on Hugging Face, where code flags every result and the right CrewAI agent answers using Groq: the doctor, the abnormal-findings specialist, the nutritionist or the exercise coach (all four for a full analysis). <span id="bl-mode-note"></span> Please use the sample reports or a dummy report, not your own medical records. This is not medical advice.</p>
+        <p class="lab-note"><b>How it works:</b> load a report on the right and your browser reads it (PDF text extraction with pdf.js, then the same result parser and range check the server uses). <b>When you ask a question,</b> the PDF and your question go to my FastAPI service on Hugging Face, where code flags every result and the right CrewAI agent answers using Groq: the doctor, the abnormal-findings specialist, the nutritionist or the exercise coach (all four for a full analysis). <span id="bl-mode-note"></span> Before an answer is shown, code checks it: a sentence is removed if it quotes a value that isn't on the report, names a medicine or a dose, or states a diagnosis. Only the parsed table is sent to the AI, never the name or other details on the report. Please use the sample reports or a dummy report, not your own medical records. This is not medical advice.</p>
         <div class="grid2 chatgrid">
           <div class="panel chatpanel">
             <h4>Chat about the report</h4>
@@ -737,7 +742,7 @@ footer{padding:44px 0 56px}
               </div>
             </div>
             <div class="panel mt"><h4 id="bl-table-h">Parsed results</h4><div class="scroll" style="max-height:300px;overflow-y:auto"><table class="t" id="bl-table"><thead><tr><th>test</th><th class="n">value</th><th>unit</th><th>range</th><th>status</th></tr></thead><tbody><tr><td colspan="5" style="color:var(--muted)">Pick a sample report to start.</td></tr></tbody></table></div><div class="pills" id="bl-pills"></div></div>
-            <div class="panel mt"><details><summary class="mono" style="font-size:12px;cursor:pointer;color:var(--ink2)">Extracted text (what the agents receive)</summary><pre class="json" id="bl-text" style="max-height:220px;margin-top:8px">—</pre></details></div>
+            <div class="panel mt"><details><summary class="mono" style="font-size:12px;cursor:pointer;color:var(--ink2)">Extracted text (stays on the server: the agents only get the parsed table)</summary><pre class="json" id="bl-text" style="max-height:220px;margin-top:8px">—</pre></details></div>
           </div>
         </div>
       </div>
@@ -1355,29 +1360,44 @@ function mdLite(t){
     .replace(/^\s*[-*]\s+/gm, "• ");
 }
 
-/* ---- the handbook on the right: blocks with their position in the whitespace-collapsed text (what chunk_text sees) */
-const DOC_FLAT = HANDBOOK.replace(/^﻿/,"").split(/\s+/).filter(Boolean).join(" ");
-const DOC_BLOCKS = (() => {
-  const out = []; let cursor = 0;
-  HANDBOOK.split(/\n\s*\n/).forEach(raw => {
+const OTHER_DOCS = {"it_security_policy.md": "# IT and Information Security Policy (IT-SEC-07, sample data)\n\nPolicy owner: the IT and Security team. Version 3.2, reviewed every year in March. This is a made-up policy for a\nfictional company, written so the RAG server has realistic documents to search. It expands the short \"Equipment and\nIT\" and \"Information security\" sections of the company handbook; where the two overlap, they say the same thing.\n\n## Scope\nIT-SEC-07 applies to every employee, intern and contractor who uses a company device, account or network, and to any\npersonal device that is used to read work email or chat. Breaking this policy can lead to disciplinary action under\nthe code of conduct.\n\n## Passwords and sign-in\nEvery work password must be at least 14 characters long and stored in the company password manager. Do not reuse a\nwork password anywhere else. Passwords do not expire on a schedule; change one immediately if you think it has been\nseen by someone else.\n\nTwo-factor authentication is required on every work account. Use the authenticator app or a hardware security key;\ntext-message codes are only allowed as a backup. IT will never ask for your password or for a two-factor code, by\nphone, chat or email.\n\n## Company laptops\nLaptops are issued with full-disk encryption, the endpoint protection agent and automatic updates switched on. Do not\nswitch any of these off. Security updates must be installed within 7 days of release; a laptop that is more than 14\ndays behind is blocked from the VPN until it is updated.\n\nYour screen must lock automatically after 5 minutes without activity, and you should lock it yourself (Windows key +\nL, or Control + Command + Q on a Mac) whenever you step away.\n\nOnly IT can grant administrator rights. To install software that is not in the self-service software catalogue, raise\na request in the IT portal; the security team reviews new software within 3 working days.\n\n## USB drives and removable media\nUSB storage drives are blocked on company laptops. To move large files, use the company file share or a shared drive\nlink that expires. If a customer or partner insists on a USB drive, IT can scan it and copy the files for you.\n\n## Personal phones (BYOD)\nYou may read work email and chat on your personal phone only after installing the company's device-management app,\nwhich keeps work data in a separate, encrypted work profile. IT can wipe the work profile, but never your personal\nphotos, messages or apps. If you leave the company or lose the phone, the work profile is removed.\n\n## Data classification\nEvery document belongs to one of four classes:\n\n- Public: approved for anyone, such as the website and published brochures.\n- Internal: for employees only, such as the handbook and team wikis.\n- Confidential: customer data, contracts, pricing and salary information. Share only with people who need it.\n- Restricted: passwords, encryption keys, security reports and government ID numbers. Only named people may access it.\n\nConfidential and Restricted data may only be stored in approved company systems. Restricted data must never be sent\nby email, even internally; use the secure sharing area of the password manager instead.\n\n## Using AI tools\nPublic AI chatbots may be used for general questions, drafting and code that contains no company secrets. Customer\npersonal data, Confidential or Restricted data and source code from private repositories must not be pasted into\npublic AI tools. Use the approved internal AI assistant for that work, because it does not keep or train on your data.\n\n## Working remotely and on public Wi-Fi\nUse the company VPN whenever you are not in the office, including at home. On public Wi-Fi in airports, hotels and\ncafes, connect to the VPN before opening any work application, or use your phone's hotspot instead.\n\n## Reporting incidents\nReport suspected phishing with the \"Report phishing\" button in your email client. Report any other security incident,\nsuch as a wrongly sent email with customer data, malware warnings or a suspected breach, to security@example.com\nwithin 2 hours of noticing it. A lost or stolen laptop or phone must also be reported to IT within 24 hours so it can\nbe locked and wiped. You will not be punished for reporting your own honest mistake quickly.\n\n## Access reviews and leaving\nManagers review who has access to their team's systems every quarter. When someone leaves, IT disables their accounts\non their last working day, which is also when the laptop, security key and access card must be returned.\n", "travel_and_expense_policy.md": "# Travel and Expense Policy (FIN-TRV-03, sample data)\n\nPolicy owner: Finance. This made-up policy for a fictional company gives the details behind the \"Travel policy\" and\n\"Expenses and reimbursement\" sections of the company handbook. Where the two overlap, they say the same thing.\n\n## Before you travel\nEvery business trip needs your manager's approval before anything is booked. International trips also need approval\nfrom your department head. Book flights and hotels through the travel desk (travel@example.com) at least 7 days ahead\nwhere possible; bookings made less than 3 days before travel need a short reason in the request.\n\n## Flights and trains\nEconomy class is used for all flights within India and for international flights under 6 hours. Premium economy is\nallowed for international flights over 6 hours. Business class is only allowed with written approval from the CFO.\nFor trips under 500 km, an AC 2-tier or AC chair car train is preferred over a flight when it is practical.\n\n## Hotels in India\nHotel limits are up to INR 6,000 per night in metro cities (Mumbai, Delhi, Bengaluru, Chennai, Kolkata, Hyderabad and\nPune) and up to INR 4,000 per night in all other cities in India. If a conference hotel costs more, the travel desk can\napprove the difference before you book.\n\n## International hotel limits\nThe travel desk sets international limits per city. The current limits per night are:\n\n- Singapore: USD 220\n- Dubai: USD 200\n- London: GBP 180\n- New York: USD 300\n- Any other city: USD 170\n\n## Daily allowance\nThe daily allowance covers meals and local transport: INR 1,200 per day in India and USD 60 per day abroad. It is paid\nfor each full day of travel; the day you leave and the day you come back count as half days. No receipts are needed\nfor the daily allowance itself.\n\n## Local travel and own vehicles\nUse app cabs or the metro for local travel. Airport cabs are reimbursed at actual cost. If you use your own car for a\nbusiness trip, mileage is paid at INR 12 per km; for a two-wheeler it is INR 6 per km. Parking and tolls are\nreimbursed with receipts.\n\n## Visas, insurance and foreign currency\nVisa fees and the cost of the photos and courier for the application are reimbursed. Every international traveller\nis automatically covered by the company's travel insurance; download the policy card from the travel desk page before\nyou leave. Card payments in a foreign currency are reimbursed at the exchange rate on your card statement.\n\n## Changes and cancellations\nIf a trip is cancelled for business reasons, the company pays any cancellation fees. If you cancel for personal\nreasons, tell the travel desk at once; your manager decides whether the company covers the fee.\n\n## What is not reimbursed\nAlcohol, minibar items, personal entertainment, airport lounge access, fines and traffic tickets are not reimbursed.\nLaundry is reimbursed only on trips longer than 5 nights.\n\n## Claiming expenses\nSubmit claims in the expense tool within 30 days of spending the money, with an itemised receipt for anything above\nINR 500. Claims older than 90 days are not reimbursed. Your manager approves claims up to INR 25,000; claims above INR\n25,000 also need approval from the finance team. Approved claims are paid with the next monthly salary.\n\n## Corporate cards\nEmployees who travel more than 4 times a quarter can apply for a corporate credit card. Card spending still needs an\nexpense claim with receipts within 30 days, and personal purchases on the card are not allowed.\n", "ledgerly_product_faq.md": "# Ledgerly Product FAQ (sample data)\n\nLedgerly is the invoicing and payments app that our (fictional) company sells to small businesses in India. This FAQ\nis made up so the RAG server has a customer-facing document next to the internal policies.\n\n## What is Ledgerly?\nLedgerly lets small businesses create GST-compliant invoices, send them by email or WhatsApp, collect payments by UPI,\ncards or bank transfer, and see who still owes them money. It runs in the browser and has apps for Android and iOS.\n\n## Plans and pricing\n- Starter: INR 499 per month, for up to 3 users and 100 invoices a month.\n- Growth: INR 1,999 per month, for up to 10 users and unlimited invoices.\n- Enterprise: custom pricing, unlimited users, single sign-on and a dedicated account manager.\n\nPrices exclude 18% GST. Paying yearly gives 2 months free.\n\n## Is there a free trial?\nYes. Every new account gets a 14-day free trial of the Growth plan, with no card required. At the end of the trial you\nchoose a plan, or the account becomes read-only until you do.\n\n## Which payment methods can customers use?\nInvoices include a payment link that accepts UPI, debit and credit cards, net banking and bank transfer. Ledgerly\nmarks an invoice as paid automatically when a UPI or card payment succeeds. Bank transfers are matched when you import\nyour bank statement.\n\n## Does Ledgerly support GST e-invoicing?\nYes. On the Growth and Enterprise plans, Ledgerly generates the IRN and QR code for e-invoices through the government\nportal. You need your GSTIN and e-invoice portal credentials to switch this on.\n\n## Can I export my data?\nYou can export invoices, customers and payments as CSV or Excel at any time, on every plan. Growth and Enterprise\nplans can also export vouchers in a format that Tally can import.\n\n## Where is my data stored?\nAll customer data is stored in data centres in India (Mumbai region) and backed up every day to a second region in\nIndia. Data is encrypted at rest and in transit.\n\n## How do I keep my Ledgerly account secure?\nTurn on two-factor authentication in Settings > Security; you can use an authenticator app or SMS codes. Enterprise\ncustomers can require single sign-on for all their users. Ledgerly staff will never ask for your password or one-time\ncodes.\n\n## Does the mobile app work offline?\nYes. The Android and iOS apps can create invoices offline; they sync automatically when the phone is back online.\nPayment links are only created once the invoice has synced.\n\n## Is there an API?\nYes, on the Growth and Enterprise plans. The REST API is limited to 100 requests per minute per account; Enterprise\nplans can ask for a higher limit. Webhooks notify your system when an invoice is paid.\n\n## What is the uptime commitment?\nEnterprise plans include a 99.9% monthly uptime SLA with service credits if it is missed. Starter and Growth plans\nhave no formal SLA, though they run on the same infrastructure.\n\n## When is support available?\nChat and email support is available from 9:00 to 21:00 IST, Monday to Saturday, for every plan. Enterprise customers\nalso get phone support and a 1-hour first response time for urgent issues.\n\n## Can I get a refund?\nMonthly plans can be cancelled at any time and stop at the end of the billing month; they are not refunded. Yearly\nplans cancelled within the first 30 days get a pro-rata refund.\n\n## How do I close my account?\nAccount owners can close the account in Settings > Billing. The data is kept for a 30-day grace period, during which\nthe account can be restored, and is then deleted permanently.\n\n## Can I invoice in other currencies?\nYes. Invoices can be issued in 25 currencies. Reports are always shown in INR, using the exchange rate on the invoice\ndate.\n\n## Recurring invoices and reminders\nYou can schedule recurring invoices weekly, monthly or yearly. Ledgerly sends payment reminders 3 days before the due\ndate, on the due date, and 7 days after it; you can change or switch off each reminder.\n", "benefits_guide.pdf": "# Employee Benefits Guide 2026 (sample data)\n\nA made-up benefits guide for a fictional company, saved as a PDF so the RAG server is tested on PDF text as well as markdown. It agrees with the benefits section of the company handbook.\n\n## 1. Health insurance\n\nGroup health insurance covers you, your spouse or partner, your children and up to 2 parents, for up to INR 5,00,000 a year per family. The company pays the full premium for you, your partner and your children. Parents' premiums are deducted from salary at INR 9,800 per parent per year. Maternity expenses are covered up to INR 75,000 per delivery, and treatment is cashless at the insurer's network of more than 9,000 hospitals. Pre-existing conditions are covered from the first day.\n\n## 2. Annual health check-up\n\nEvery employee can take one free health check-up a year at a partner diagnostic centre. Book it through the benefits portal; the results go only to you, never to the company.\n\n## 3. Counselling service\n\nThe employee assistance programme gives you and your family up to 6 free, confidential counselling sessions a year, by phone, video or in person. The 24-hour helpline is free to call and the company never learns who used it.\n\n## 4. Wellness allowance\n\nYou can claim up to INR 12,000 per year for gym memberships, sports classes, yoga or fitness equipment. Claim it in the expense tool with receipts. Unused allowance does not carry over to the next year.\n\n## 5. Life and accident insurance\n\nLife insurance pays 3 times your annual fixed pay to your nominee. Personal accident insurance pays up to INR 50,00,000 for accidental death or permanent disability. Both are free and need no medical test.\n\n## 6. Provident fund and gratuity\n\nThe company contributes 12% of your basic pay to your provident fund each month, matching your own contribution. Gratuity is paid when you leave after at least 5 years of continuous service.\n\n## 7. Meal card\n\nEvery employee gets a meal card loaded with INR 2,200 a month, usable at restaurants and grocery shops. The meal card amount is tax-free up to the legal limit.\n\n## 8. Learning budget\n\nEach employee has a learning budget of INR 40,000 per year for courses, certifications, books and conferences, plus up to 5 learning days a year that do not count as annual leave.\n\n## 9. Home office support\n\nThe company pays INR 1,500 a month towards home internet, added to your salary, and you can claim up to INR 10,000 once every 2 years for home-office equipment such as a monitor, chair or keyboard.\n\n## 10. Employee referral bonus\n\nIf someone you refer is hired, you receive a referral bonus of INR 50,000 once they complete their 6-month probation. Referrals for senior roles earn INR 75,000. Hiring managers cannot earn a bonus for their own team."};
+/* ---- the five documents on the right: blocks with their position in the whitespace-collapsed text (what chunk_text sees) */
+const DOCS = {"company_handbook.md": HANDBOOK, ...OTHER_DOCS};
+const DOC_ORDER = ["company_handbook.md","it_security_policy.md","travel_and_expense_policy.md","ledgerly_product_faq.md","benefits_guide.pdf"];
+function buildDoc(text){
+  const flatAll = text.replace(/^﻿/,"").split(/\s+/).filter(Boolean).join(" ");
+  const blocks = []; let cursor = 0;
+  text.split(/\n\s*\n/).forEach(raw => {
     raw.split("\n").reduce((acc, line) => {   // headings become their own block; following lines stay one paragraph
       if (/^#{1,3}\s/.test(line)) { acc.push(line); acc.push(""); } else acc[acc.length-1] = (acc[acc.length-1] + " " + line).trim();
       return acc;
     }, [""]).filter(x => x.trim()).forEach(part => {
       const flat = part.split(/\s+/).filter(Boolean).join(" ");
-      const at = DOC_FLAT.indexOf(flat, cursor);
+      const at = flatAll.indexOf(flat, cursor);
       const start = at >= 0 ? at : cursor;
       cursor = start + flat.length;
       const h = part.match(/^(#{1,3})\s+(.*)$/);
-      out.push({start, end: start + flat.length, html: h ? `<div class="dh h${h[1].length}">${esc(h[2])}</div>` : `<p>${esc(part)}</p>`});
+      blocks.push({start, end: start + flat.length, html: h ? `<div class="dh h${h[1].length}">${esc(h[2])}</div>` : `<p>${esc(part)}</p>`});
     });
   });
-  return out;
-})();
-function docRender(ranges){   // ranges: [{start, end, label}] in DOC_FLAT positions
-  const view = $("#doc-view"), labelled = new Set();
-  view.innerHTML = DOC_BLOCKS.map((b, i) => {
-    const hits = (ranges||[]).filter(r => r.start < b.end && b.start < r.end);
+  return {flat: flatAll, blocks};
+}
+const DOC_DATA = Object.fromEntries(DOC_ORDER.map(n => [n, buildDoc(DOCS[n])]));
+const DOC_FLAT = DOC_DATA["company_handbook.md"].flat;
+let docCurrent = "company_handbook.md", docRanges = {};
+function docTabs(){
+  $("#doc-tabs").innerHTML = DOC_ORDER.map(n => {
+    const k = (docRanges[n] || []).length;
+    return `<button class="doctab${n === docCurrent ? " on" : ""}" data-doc="${n}">${esc(n)}${k ? `<b>${k}</b>` : ""}</button>`;
+  }).join("");
+  $$("#doc-tabs .doctab").forEach(b => b.addEventListener("click", () => docShow(b.dataset.doc)));
+}
+function docShow(name){
+  docCurrent = name;
+  $("#doc-h").textContent = "sample_docs/" + name;
+  const view = $("#doc-view"), labelled = new Set(), ranges = docRanges[name] || [];
+  view.innerHTML = DOC_DATA[name].blocks.map((b, i) => {
+    const hits = ranges.filter(r => r.start < b.end && b.start < r.end);
     if (!hits.length) return b.html;
     const fresh = hits.filter(h => !labelled.has(h)); fresh.forEach(h => labelled.add(h));   // label each passage once, on its first block
     const lab = fresh.map(h => h.label).join(" · ");
@@ -1385,17 +1405,33 @@ function docRender(ranges){   // ranges: [{start, end, label}] in DOC_FLAT posit
   }).join("");
   const first = view.querySelector(".hit");
   view.scrollTop = first ? Math.max(0, first.offsetTop - 12) : 0;
+  docTabs();
 }
-function rangesFromSteps(steps){   // docs-rag search_docs results -> where each returned chunk sits in the handbook
-  const out = [];
+function docRender(ranges){   // ranges: [{doc, start, end, label}]; shows the document with the top-ranked passage
+  docRanges = {};
+  (ranges || []).forEach(r => { const d = r.doc || "company_handbook.md"; (docRanges[d] = docRanges[d] || []).push(r); });
+  const top = (ranges || []).slice().sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0))[0];
+  docShow(top ? (top.doc || "company_handbook.md") : docCurrent);
+}
+function searchHits(output){   // the chunks a search_docs call returned: [{text, source, section, score}]
+  try {
+    const found = [], walk = v => { if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === "object") { if (typeof v.text === "string" && v.source) found.push(v); else Object.values(v).forEach(walk); } };
+    walk(JSON.parse(output));
+    if (found.length) return found;
+  } catch(e) {}
+  return [...String(output).matchAll(/"text":\s*"((?:[^"\\]|\\.)*)",\s*"source":\s*"([^"]+)"(?:,\s*"section":\s*"((?:[^"\\]|\\.)*)")?[\s\S]*?"score":\s*(-?[\d.]+)/g)]
+    .map(m => { let t; try { t = JSON.parse(`"${m[1]}"`); } catch(e) { t = m[1]; } return {text: t, source: m[2], section: m[3] || "", score: +m[4]}; });
+}
+function rangesFromSteps(steps){   // docs-rag search_docs results -> where each returned chunk sits, in whichever document it came from
+  const out = []; let rank = 0;
   steps.filter(s => s.server === "docs-rag" && s.tool === "search_docs" && s.output).forEach(s => {
-    const found = [...String(s.output).matchAll(/"text":\s*"((?:[^"\\]|\\.)*)"[\s\S]*?"score":\s*(-?[\d.]+)/g)];
-    found.forEach((m, k) => {
-      let txt; try { txt = JSON.parse(`"${m[1]}"`); } catch(e) { txt = m[1]; }
-      const flat = txt.split(/\s+/).filter(Boolean).join(" ");
-      let at = DOC_FLAT.indexOf(flat);
-      if (at < 0) at = DOC_FLAT.indexOf(flat.slice(0, 80));
-      if (at >= 0) out.push({start: at, end: at + flat.length, label: `retrieved #${k+1} · score ${(+m[2]).toFixed(2)}`});
+    searchHits(s.output).forEach(h => {
+      rank++;
+      const doc = DOC_DATA[h.source]; if (!doc) return;
+      const flat = String(h.text).split(/\s+/).filter(Boolean).join(" ");
+      let at = doc.flat.indexOf(flat);
+      if (at < 0) at = doc.flat.indexOf(flat.slice(0, 80));
+      if (at >= 0) out.push({doc: h.source, start: at, end: at + flat.length, rank, label: `retrieved #${rank} · score ${(+h.score).toFixed(2)}${h.section ? " · " + h.section : ""}`});
     });
   });
   return out;
@@ -1487,13 +1523,10 @@ async function agRun(){
       + (st.length ? `<details><summary>${st.length} MCP tool call(s): see the arguments and raw results</summary>${st.map(agStep).join("")}</details>` : `<div class="src">Answered without calling a tool.</div>`);
     if (used.includes("docs-rag")) {
       docRender(ranges);
-      const others = [...new Set(st.filter(s => s.server === "docs-rag" && s.tool === "search_docs")
-        .flatMap(s => [...String(s.output || "").matchAll(/"source":\s*"([^"]+)"/g)].map(m => m[1])))].filter(f => f !== "company_handbook.md");
-      const elsewhere = others.length ? ` Also used: <span class="mono">${others.map(esc).join(", ")}</span> (not shown here).` : "";
+      const per = DOC_ORDER.filter(n => docRanges[n]).map(n => `<span class="mono">${esc(n)}</span> (${docRanges[n].length})`);
       $("#doc-note").innerHTML = ranges.length
-        ? `Highlighted: the ${ranges.length} handbook passage(s) <span class="mono">search_docs</span> returned for “${esc(q)}”.${elsewhere}`
-        : (others.length ? `The answer came from <span class="mono">${others.map(esc).join(", ")}</span>, not the handbook shown here.`
-                         : `<span class="mono">search_docs</span> found nothing relevant, so the agent should say the documents don't cover it.`);
+        ? `<span class="mono">search_docs</span> returned ${ranges.length} passage(s) for “${esc(q)}” from ${per.length} of ${DOC_ORDER.length} documents: ${per.join(", ")}.${per.length > 1 ? " Showing the top-ranked one; click a tab to see the others." : ""}`
+        : `<span class="mono">search_docs</span> found nothing relevant, so the agent should say the documents don't cover it.`;
       mcpRank(q);
     } else {
       docRender([]);
@@ -1505,7 +1538,7 @@ async function agRun(){
     pending.classList.remove("pending");
     if (hits.length) {
       const c = mcpChunks[hits[0].chunk], qt = new Set(toks(q));
-      docRender([{start: c.start, end: c.end, label: "best BM25 match (in your browser)"}]);
+      docRender([{doc: "company_handbook.md", start: c.start, end: c.end, label: "best BM25 match (in your browser)"}]);
       // the two consecutive whole sentences in that chunk that share the most words with the question
       const sents = c.text.split(/(?<=[.!?])\s+/).slice(c.start ? 1 : 0).filter(x => /^[A-Z#]/.test(x));
       const sc = x => toks(x).filter(t => qt.has(t)).length;
@@ -1520,7 +1553,7 @@ async function agRun(){
 }
 (function agInit(){
   const log = $("#ag-log"); log.dataset.ai = "Agent";
-  chatAdd(log, "ai", `<div class="txt">Hi! I can answer from five company documents (the handbook is on the right), search the web or Wikipedia, check weather and time zones, convert currencies and list India's public holidays. Try a question below, or ask your own.</div>`);
+  chatAdd(log, "ai", `<div class="txt">Hi! I can answer from five company documents (all five are on the right), search the web or Wikipedia, check weather and time zones, convert currencies and list India's public holidays. Try a question below, or ask your own.</div>`);
   const qs = ["How many sick days do I get, and do they carry over?","What's the hotel limit in London in rupees, and what time is it there now?","Which public holidays fall during a Goa trip from 1 to 10 March 2026, and what's the weather in Goa now?","What does policy IT-SEC-07 say about USB drives?","How much is a year of the Ledgerly Growth plan in US dollars?","Who was Ada Lovelace?","What is the latest stable Python release?","What is the company's dress code?"];
   $("#ag-chips").innerHTML = qs.map(q=>`<button class="chip">${esc(q)}</button>`).join("");
   $$("#ag-chips .chip").forEach(c => c.addEventListener("click", () => { $("#ag-q").value = c.textContent; agRun(); }));
@@ -1556,23 +1589,43 @@ async function pdfToText(buf){
   }
   return {text: lines.join("\n"), pages: pdf.numPages};
 }
-const NUM = "\\d+(?:\\.\\d+)?";
-const ROW_RE = new RegExp(`^([A-Za-z][A-Za-z0-9 ()/.,'%-]*?[A-Za-z)])\\s+(${NUM})\\s+(?:(Low|High|Borderline)\\s+)?(?:([^\\d\\s<>][^\\s]*)\\s+)?(?:(${NUM})\\s*-\\s*(${NUM})|<\\s*(${NUM}))(?:\\s+(\\S+))?\\s*$`, "i");
+/* parse_line() ported from report_parser.py: "<test> <value> [flag] [unit] <range> [unit] [method]",
+   ranges "a - b", "a-b", "a – b", "a to b", "< b", "<= b", "up to b", "> a", ">= a"; values like 1,50,000 */
+const NUM = "\\d{1,3}(?:,\\d{2,3})+(?:\\.\\d+)?|\\d+(?:\\.\\d+)?";
+const BL_FLAGS = {low:"Low", l:"Low", high:"High", h:"High", borderline:"Borderline", critical:"Critical", "*":"Flagged"};
+const BL_NAME_RE = new RegExp(`^([A-Za-z][A-Za-z0-9 ()/.,'%&+-]*?[A-Za-z)%])\\s+(${NUM})(?=\\s|$)`);
+const BL_RANGE_RE = new RegExp(`(${NUM})\\s*(?:-|–|—|to)\\s*(${NUM})|(?:<=|≤|<|up\\s*to|upto)\\s*(${NUM})|(?:>=|≥|>)\\s*(${NUM})`, "i");
+const BL_UNIT_RE = /^(?:[^\sA-Za-z0-9]|.*[\/%^~µ³]|fl|pg|cumm|mg|g|iu|u|ratio|lakhs?|mill|thou)/i;
+const BL_SKIP_RE = /\b(page|plot|floor|sector|road|pin|age|years?|date|reg|lab no|barcode|tel|mobile|phone)\b/i;
+const blNum = t => +t.replace(/,/g, "");
+function parseLine(raw){
+  const line = raw.replace(/ /g, " ").split(/\s+/).filter(Boolean).join(" ");
+  if (line.includes(":")) return null;
+  const m = line.match(BL_NAME_RE); if (!m) return null;
+  const name = m[1].trim(); if (BL_SKIP_RE.test(name)) return null;
+  let rest = line.slice(m[0].length).trim(), labFlag = "";
+  const t0 = (rest.split(" ")[0] || "").toLowerCase().replace(/[()]/g, "");
+  if (BL_FLAGS[t0]) { labFlag = BL_FLAGS[t0]; rest = rest.slice(rest.split(" ")[0].length).trim(); }
+  const r = rest.match(BL_RANGE_RE); if (!r) return null;
+  const before = rest.slice(0, r.index).trim(), after = rest.slice(r.index + r[0].length).trim();
+  if (before && /\d/.test(before.replace(/10\^|10~/g, "")) && !BL_UNIT_RE.test(before)) return null;
+  if (before.split(" ").filter(Boolean).length > 1) return null;
+  let unit = before;
+  if (!unit && after && BL_UNIT_RE.test(after.split(" ")[0])) unit = after.split(" ")[0];
+  if (!labFlag && after) { const last = after.split(" ").pop().toLowerCase(); if (["h","l","high","low"].includes(last)) labFlag = BL_FLAGS[last]; }
+  const v = blNum(m[2]); let lo = null, hi = null, range;
+  if (r[1] !== undefined) { lo = blNum(r[1]); hi = blNum(r[2]); if (lo > hi) return null; range = `${r[1].replace(/,/g,"")} – ${r[2].replace(/,/g,"")}`; }
+  else if (r[3] !== undefined) { hi = blNum(r[3]); range = `< ${r[3].replace(/,/g,"")}`; }
+  else { lo = blNum(r[4]); range = `> ${r[4].replace(/,/g,"")}`; }
+  let status;
+  if (lo !== null && v < lo) status = "Low";
+  else if (hi !== null && v > hi) status = "High";
+  else if (v === lo || v === hi) status = "Limit";
+  else status = "Normal";
+  return {name, value: v, unit, range, status, labFlag};
+}
 function parseResults(text){
-  const out = [];
-  for (const line of text.split("\n")) {
-    const m = line.trim().match(ROW_RE);
-    if (!m) continue;
-    const [, name, val, labFlag, unitA, lo, hi, lt, unitB] = m;
-    const v = +val, low = lt ? null : +lo, high = lt ? +lt : +hi;
-    let status;
-    if (low !== null && v < low) status = "Low";
-    else if (v > high) status = "High";
-    else if (v === low || v === high) status = "Limit";
-    else status = "Normal";
-    out.push({name:name.trim(), value:v, unit:(unitA||unitB||"").trim(), range: lt ? `< ${lt}` : `${lo} – ${hi}`, status, labFlag:labFlag||""});
-  }
-  return out;
+  return text.split("\n").map(parseLine).filter(Boolean);
 }
 let blLast = null, blBusy = false;
 const BL_FULL = "Give me a full analysis of my report: what is out of range, what to eat, and which exercise is safe.";
@@ -1600,7 +1653,7 @@ async function loadReport(buf, fileName){
     const tLoad = now() - t;
     stage(0,"done",`${(bytes/1024).toFixed(0)} KB · ${pages} page(s)`);
     stage(1,"done",`${text.length} chars · ${tLoad.toFixed(0)} ms`);
-    $("#bl-text").textContent = (text.length > 3000 ? text.slice(0,3000) : text) + (text.length > 3000 ? `\n\n[… truncated at 3,000 chars, as tools.py does. ${text.length - 3000} chars dropped]` : "");
+    $("#bl-text").textContent = (text.length > 3000 ? text.slice(0,3000) + `\n\n[… first 3,000 of ${text.length} characters shown]` : text);
     t = now();
     const rows = parseResults(text);
     stage(2, rows.length ? "done" : "skip", `${rows.length} results · ${(now()-t).toFixed(1)} ms`);
@@ -1610,14 +1663,14 @@ async function loadReport(buf, fileName){
     $("#bl-table-h").textContent = `Parsed results · ${fileName}`;
     $("#bl-table tbody").innerHTML = rows.length ? rows.map(r =>
       `<tr><td>${esc(r.name)}</td><td class="n">${r.value}</td><td>${esc(r.unit)}</td><td>${esc(r.range)}</td><td><span class="flag ${r.status}">${r.status==="Limit"?"at limit":r.status.toLowerCase()}</span>${r.labFlag?` <span style="color:var(--muted)">lab: ${esc(r.labFlag)}</span>`:""}</td></tr>`).join("")
-      : `<tr><td colspan="5" style="color:var(--muted)">No "name value unit range" rows found. The agents would still read the raw text.</td></tr>`;
+      : `<tr><td colspan="5" style="color:var(--muted)">No results with a reference range found, so the server won't send anything to the AI for this report.</td></tr>`;
     $("#bl-pills").innerHTML = `<span class="pill g">${counts.Normal} normal</span><span class="pill r">${counts.Low} low</span><span class="pill r">${counts.High} high</span><span class="pill a">${counts.Limit} at limit</span>`;
     blLast = {buf: buf.slice(0), fileName};
     const off = rows.filter(r => r.status === "Low" || r.status === "High");
     const lim = rows.filter(r => r.status === "Limit");
     const line = r => `• ${r.name}: ${r.value} ${r.unit} (${r.status === "Limit" ? "at the limit" : r.status.toLowerCase()}; report range ${r.range})`;
     const summary = !rows.length
-      ? `I've read ${fileName} (${pages} page${pages>1?"s":""}), but I couldn't find test results laid out as "name value unit range". You can still ask a question; the agents read the raw text.`
+      ? `I've read ${fileName} (${pages} page${pages>1?"s":""}), but I couldn't find any test results with a reference range. It may be a scanned image or a layout I can't read yet. The server stops in this case and sends nothing to the AI, so try a text-based PDF or a sample report.`
       : `I've read ${fileName} (${pages} page${pages>1?"s":""}) and checked ${rows.length} results against the ranges printed on the report.\n\n`
         + (off.length ? `Out of range (${off.length}):\n${off.map(line).join("\n")}` : `All results are inside their ranges.`)
         + (lim.length ? `\n\nExactly at a limit (${lim.length}):\n${lim.map(line).join("\n")}` : "")
@@ -1671,8 +1724,13 @@ async function blAsk(qText){
     const body = parts.length > 1
       ? parts.map(k => `<span class="agent-h">${names[k]}</span>${mdLite(j[k])}`).join("\n")
       : (parts.length ? mdLite(j[parts[0]]) : esc("The agents returned no text."));
-    const who = parts.length === 1 ? names[parts[0]].replace(" · your question","") : `${parts.length} agents`;
-    pending.innerHTML = `<span class="who">${esc(who)}</span><div class="txt">${body}</div><div class="pills"><span class="pill g">${esc(route)}</span><span class="pill">${((now()-t0)/1000).toFixed(1)} s</span></div>`;
+    const who = j.status === "no_results" ? "Report assistant" : (parts.length === 1 ? names[parts[0]].replace(" · your question","") : `${parts.length} agents`);
+    const sc = j.safety_checks || {}, removed = (sc.removed_sentences || []).length;
+    const alert = j.critical_alert ? `<div class="txt" style="color:var(--bad);font-weight:600;margin-bottom:8px">${esc(j.critical_alert)}</div>` : "";
+    const disc = j.disclaimer ? `<div class="src" style="margin-top:8px">${esc(j.disclaimer)}</div>` : "";
+    const checkPills = j.status === "no_results" ? `<span class="pill r">0 results parsed · nothing sent to the AI</span>`
+      : `<span class="pill">${sc.rows_parsed ?? "?"} results checked in code</span><span class="pill ${removed ? "a" : "g"}">safety check: ${removed ? `${removed} sentence(s) removed` : "passed"}</span>`;
+    pending.innerHTML = `<span class="who">${esc(who)}</span>${alert}<div class="txt">${body}</div>${disc}<div class="pills">${j.status === "no_results" ? "" : `<span class="pill g">${esc(route)}</span>`}${checkPills}<span class="pill">${((now()-t0)/1000).toFixed(1)} s</span></div>`;
   } catch(e) {
     pending.classList.remove("pending");
     pending.innerHTML = `<span class="who">${esc(log.dataset.ai)}</span><div class="txt">My analysis server didn't respond (it may be waking up). Please try again in a minute.</div><div class="pills"><span class="pill r">network error</span></div>`;
