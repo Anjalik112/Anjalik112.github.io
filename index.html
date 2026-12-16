@@ -546,7 +546,7 @@ footer{padding:44px 0 56px}
         <div class="proj-right">
           <div class="qwrap">
             <div class="claim-label">Proves this line on the résumé</div>
-            <p class="quote">“Built an AML alert-triage agent: a LangGraph investigator whose escalate-or-close decisions anchored on the base rate, so I moved the decision to a calibrated model fed by the agent's tool findings (89.4% vs 83.1% correct for the rule on 472 held-out cases, McNemar p = 4e-5), with the agent writing cited reports for analyst approval. The alerts come from XGBoost with graph features that raised laundering PR-AUC from 0.05 to 0.47 on 5M transfers.”</p>
+            <p class="quote">“Built an AML alert-triage agent: the LangGraph investigator could not beat a one-line rule on escalate-or-close decisions (57% vs 65% on 72 cases), so I moved the decision to a calibrated gradient-boosting model on the investigation tools' outputs, no LLM (89.4% vs the rule's 83.1% on 472 held-out cases, McNemar p = 4e-5), and kept the LLM for cited case reports, where a code verifier cut invented citations from 7 to 2. The alerts come from XGBoost with graph features that raised laundering PR-AUC from 0.05 to 0.47 on 5M simulated transfers.”</p>
             <div class="qsrc">Personal project · AML and LLM agents</div>
           </div>
         </div>
@@ -604,14 +604,14 @@ footer{padding:44px 0 56px}
       <div class="proj-top">
         <div class="proj-left">
           <div class="ptitle"><span class="num">02</span><h3>TokenSaver · LLM cost router</h3><span class="badge live"><span class="dot"></span>Live</span></div>
-          <p class="pitch">Most prompts don't need the biggest model. On 120 graded questions, a router I trained kept 95% of the 120B model's accuracy at 57% of its cost. TokenSaver sends each prompt to the cheapest model likely to get it right, falls back when a provider goes down, and answers repeats from cache for $0. Try it, then switch a provider off.</p>
+          <p class="pitch">Most prompts don't need the biggest model. On 120 graded questions, a router I trained kept 95% of the 120B model's accuracy at 57% of its cost. Honest caveat: simply always using the 20B model gets 88% at 58%, and the gap is not significant (p = 0.36), so the router's value is the headroom it leaves for better routing. TokenSaver sends each prompt to the cheapest model likely to get it right, falls back when a provider goes down, and answers repeats from cache for $0. Try it, then switch a provider off.</p>
           <p class="stack">Learned router (MiniLM + logistic regression, trained on which model actually got each prompt right) → tier order chosen from the eval → provider fallback → Redis cache → daily budget. 120-question eval, graded in code, reasoning tokens counted in every cost.</p>
           <div class="plinks"><a class="tlink" href="#lab-gateway">Open lab <span>→</span></a><a class="tlink muted" href="https://github.com/Anjalik112/llm-cost-gateway" target="_blank" rel="noopener">GitHub ↗</a></div>
         </div>
         <div class="proj-right">
           <div class="qwrap">
             <div class="claim-label">Proves this line on the résumé</div>
-            <p class="quote">“Built TokenSaver, a cost-aware LLM gateway in FastAPI that routes each prompt to the cheapest capable model across Groq and Gemini, with provider fallback, Redis response caching, a daily budget cap and per-call token, cost and latency logging; on a 120-question eval graded in code, a learned router (MiniLM embeddings + logistic regression, 5-fold cross-validated) kept 95% of the strongest model's accuracy at 57% of its cost.”</p>
+            <p class="quote">“Built TokenSaver, a cost-aware LLM gateway in FastAPI that routes each prompt to the cheapest capable model across Groq and Gemini, with provider fallback, Redis response caching, a daily budget cap and per-call token, cost and latency logging; on a 120-question eval graded in code, a learned router (MiniLM embeddings + logistic regression, 5-fold cross-validated) kept 95% of the strongest model's accuracy at 57% of its cost, a tie with always using the 20B model (88% at 58%, p = 0.36) that the README reports.”</p>
             <div class="qsrc">Personal project · LLM infrastructure</div>
           </div>
         </div>
@@ -704,14 +704,14 @@ footer{padding:44px 0 56px}
       <div class="proj-top">
         <div class="proj-left">
           <div class="ptitle"><span class="num">04</span><h3>Blood report analyzer</h3><span class="badge live"><span class="dot"></span>Live</span></div>
-          <p class="pitch">The hard part of a lab-report assistant is reading the PDF correctly and never letting the AI invent a number. Code parses every result and checks it against the report's own range (88 of 88 hand-labelled rows across five lab layouts), the AI only sees that table, and every answer is checked in code before it is shown. Drop in a sample report and ask about it.</p>
+          <p class="pitch">The hard part of a lab-report assistant is reading the PDF correctly and never letting the AI invent a number. Code parses every result and checks it against the report's own range (88 of 88 hand-labelled rows from 5 reports: 3 public sample reports and 2 synthetic ones I built for edge cases), the AI only sees that table, and every answer is checked in code before it is shown. Drop in a sample report and ask about it.</p>
           <p class="stack">PDF → results parsed and flagged in code (88/88 hand-labelled rows across 5 reports) → only the parsed table goes to the AI → 4 CrewAI agents → every answer checked in code: values must match the report, no medicines or diagnoses. Critical values and the disclaimer are added by code.</p>
           <div class="plinks"><a class="tlink" href="#lab-blood">Open lab <span>→</span></a><a class="tlink muted" href="https://github.com/Anjalik112/Blood-test-report" target="_blank" rel="noopener">GitHub ↗</a></div>
         </div>
         <div class="proj-right">
           <div class="qwrap">
             <div class="claim-label">Proves this line on the résumé</div>
-            <p class="quote">“Built a multi-agent blood-report analyzer (FastAPI, CrewAI, Groq) where results are parsed and flagged in code: the rewritten parser reads 88 of 88 hand-labelled rows across five lab layouts, against 57% before. Only the parsed table reaches the LLM, never the patient's details; every answer is verified in code (values must match the report, no medicines, doses or diagnoses), and critical values trigger a code-written warning. Deployed on Hugging Face Spaces within Groq’s free tier.”</p>
+            <p class="quote">“Built a multi-agent blood-report analyzer (FastAPI, CrewAI, Groq) where results are parsed and flagged in code: the rewritten parser reads 88 of 88 hand-labelled rows from 5 reports (3 public sample reports, 2 synthetic edge-case reports), against 57% before; a small test set, used as a regression check. Only the parsed table reaches the LLM, never the patient's details; every answer is verified in code (values must match the report, no medicines, doses or diagnoses), and critical values trigger a code-written warning. Deployed on Hugging Face Spaces within Groq’s free tier.”</p>
             <div class="qsrc">Personal project · Medical AI</div>
           </div>
         </div>
@@ -752,14 +752,14 @@ footer{padding:44px 0 56px}
     <article class="proj" id="p-ner">
       <div class="proj-top">
         <div class="proj-left">
-          <div class="ptitle"><span class="num">05</span><h3>Medical entity recognition</h3><span class="badge live"><span class="dot"></span>Live</span></div>
-          <p class="pitch">Paste a patient's post and watch my LLM pipeline and a biomedical transformer tag side effects, drugs, diseases and symptoms side by side. Then see how the same prediction scores F1 0.43 or 0.57 depending only on the grading rule.</p>
+          <div class="ptitle"><span class="num">05</span><h3>Medical entity recognition · earlier work (2025)</h3><span class="badge live"><span class="dot"></span>Live</span></div>
+          <p class="pitch">An earlier project from 2025, kept here for the evaluation lesson. Paste a patient's post and watch my LLM pipeline and a biomedical transformer tag side effects, drugs, diseases and symptoms side by side. Then see how the same prediction scores F1 0.43 or 0.57 depending only on the grading rule.</p>
           <p class="stack">Live: Groq LLM → JSON spans → offset repair, policy filters, conflict resolution (task_2_.py) vs DistilBERT biomedical-ner-all. Plus CADEC strict and relaxed evaluation and SNOMED-CT linking.</p>
           <div class="plinks"><a class="tlink" href="#lab-ner">Open lab <span>→</span></a><a class="tlink muted" href="https://github.com/Anjalik112/Name-Entity-Recognization" target="_blank" rel="noopener">GitHub ↗</a></div>
         </div>
         <div class="proj-right">
           <div class="qwrap">
-            <div class="claim-label">Proves this line on the résumé</div>
+            <div class="claim-label">Earlier work (not on the current résumé)</div>
             <p class="quote">“Built a medical NER and entity-linking pipeline on the CADEC corpus (1,250 patient forum posts): extracted side effects, drugs, diseases and symptoms with a biomedical transformer and Groq LLMs, scored them under strict and relaxed span matching, and linked side effects to SNOMED-CT codes with fuzzy and embedding matching.”</p>
             <div class="qsrc">Personal project · Medical NLP</div>
           </div>
