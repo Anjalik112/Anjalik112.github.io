@@ -540,13 +540,13 @@ footer{padding:44px 0 56px}
         <div class="proj-left">
           <div class="ptitle"><span class="num">01</span><h3>AML Alert Triage Agent</h3><span class="badge live"><span class="dot"></span>Live</span></div>
           <p class="pitch">Anti-money-laundering systems flag far more transfers than are real, and analysts close most alerts by hand. I built an LLM agent that investigates each alert, then tested whether it should make the escalate-or-close call. It shouldn't: given the base rate, it anchored on it. So the agent gathers and cites the evidence, a calibrated model decides, and an analyst approves. Pick a case and watch it work.</p>
-          <p class="stack">LangGraph agent with 6 tools, a citation verifier and analyst approval · calibrated gradient-boosting decision model · alerts from XGBoost with 26 graph features on 5M bank transfers (IBM AMLworld) · FastAPI on Hugging Face, Groq. Side module: Hinglish scam-SMS classifier (MuRIL).</p>
+          <p class="stack">LangGraph agent with 6 tools, a citation verifier and analyst approval · calibrated gradient-boosting decision model · alerts from XGBoost with 26 graph features on 5M bank transfers (IBM AMLworld) · FastAPI on Hugging Face, Groq · report writer distilled into Qwen2.5-3B (QLoRA), served with vLLM (fp8). Side module: Hinglish scam-SMS classifier (MuRIL).</p>
           <div class="plinks"><a class="tlink" href="#lab-fraud">Open lab <span>→</span></a><a class="tlink muted" href="https://github.com/Anjalik112/fraudshield" target="_blank" rel="noopener">GitHub ↗</a></div>
         </div>
         <div class="proj-right">
           <div class="qwrap">
             <div class="claim-label">Proves this line on the résumé</div>
-            <p class="quote">“Built an AML alert-triage agent: the LangGraph investigator could not beat a one-line rule on escalate-or-close decisions (57% vs 65% on 72 cases), so I moved the decision to a calibrated gradient-boosting model on the investigation tools' outputs, no LLM (89.4% vs the rule's 83.1% on 472 held-out cases, McNemar p = 4e-5), and kept the LLM for cited case reports, where a code verifier cut invented citations from 7 to 2. The alerts come from XGBoost with graph features that raised laundering PR-AUC from 0.05 to 0.47 on 5M simulated transfers.”</p>
+            <p class="quote">“Built an AML alert-triage agent: the LangGraph investigator could not beat a one-line rule on escalate-or-close decisions (57% vs 65% on 72 cases), so I moved the decision to a calibrated gradient-boosting model on the investigation tools' outputs, no LLM (89.4% vs the rule's 83.1% on 472 held-out cases, McNemar p = 4e-5), and kept the LLM for cited case reports, where a code verifier cut invented citations from 7 to 2. The alerts come from XGBoost with graph features that raised laundering PR-AUC from 0.05 to 0.47 on 5M simulated transfers. Then distilled the 120B report writer into Qwen2.5-3B with QLoRA: the teacher's decision on 83% of cases at $0 API cost, served with vLLM (fp8) at 6× the throughput.”</p>
             <div class="qsrc">Personal project · AML and LLM agents</div>
           </div>
         </div>
@@ -569,6 +569,17 @@ footer{padding:44px 0 56px}
               <tr><td>calibration error (ECE)</td><td class="n">–</td><td class="n">0.031</td></tr>
             </tbody></table></div>
           <p class="src">10× repeated stratified 5-fold cross-validation, threshold chosen inside the training folds; McNemar p = 4e-5. Only 9 innocent rings exist, so that row is a small sample, and 8 agent cases is a first test, not a benchmark.</p>
+        </div>
+
+        <div class="panel" style="margin-bottom:14px"><h4>Can a small open model write the reports? · same 72 held-out cases</h4>
+          <p class="src" style="margin:0 0 10px">The 120B model on Bedrock wrote 400 training reports, kept only if valid, correct and citing nothing unseen ($0.47). <b>Qwen2.5-3B was fine-tuned on them with QLoRA</b> on one free Kaggle T4 (2.5 hours), then served with <b>vLLM</b>.</p>
+          <div class="scroll"><table class="t"><thead><tr><th></th><th class="n">correct</th><th class="n">same call as the 120B teacher</th><th class="n">reports citing unseen values</th></tr></thead><tbody>
+              <tr><td>Qwen2.5-3B, not fine-tuned</td><td class="n">60%</td><td class="n">31%</td><td class="n">10</td></tr>
+              <tr><td>fine-tuned + citation check + one rewrite</td><td class="n"><b>62%</b></td><td class="n"><b>83%</b></td><td class="n">12</td></tr>
+              <tr><td>… + unverified values replaced in code</td><td class="n">62%</td><td class="n">83%</td><td class="n"><b>0</b></td></tr>
+              <tr><td>teacher, gpt-oss-120b (API)</td><td class="n">60%</td><td class="n">–</td><td class="n">3</td></tr>
+            </tbody></table></div>
+          <p class="src" style="margin:10px 0 0">It learned the teacher's decisions, not its care with numbers: a rewrite fixed only 3 of 15 bad reports, so code replaces anything it cannot verify. <b>Serving on one T4:</b> vLLM wrote all 72 reports in 6.2 min vs 40 min with plain transformers (about 6×); fp8 weights used 3.2 GB instead of 5.8 GB at the same accuracy. <b>Caught in testing:</b> merging the adapter into the full-precision weights silently changed the model (same decisions on only 46% of cases, while accuracy still looked fine), because a QLoRA adapter fits the 4-bit base it was trained on. Merging into that base fixed it (99%), and CI now fails if decisions drift.</p>
         </div>
 
         <div class="grid2">
@@ -816,7 +827,7 @@ footer{padding:44px 0 56px}
             <li>Analysis tools: Range Analysis and Interpolated Range Analysis with two-pin time windows, rectangle and circle area selection, and per-sensor statistics from one shared statistics module.</li>
             <li>Visualization: Time Series and Wafer Map views with playback and live statistics; JSON export/import so recipes and jobs move between machines.</li>
             <li>Machine-learning analysis: applied ML algorithms to the recorded sensor data, alongside the statistical analysis tools.</li>
-            <li>In-app AI assistant: answers questions about what is happening in the software right now, not just what the manual says. It reads the application's live state through tool calls and answers from it, and uses RAG over the user documentation as supporting guidance. Built for the software's semiconductor customers; production rollout in progress.</li>
+            <li>In-app AI assistant: answers questions about what is happening in the software right now, not just what the manual says. It reads the application's live state through tool calls and answers from it, and uses RAG over the user documentation as supporting guidance. Built for the software's semiconductor customers (5+ companies use the software); production rollout in progress.</li>
           </ul>
         </div>
         <div class="tjob">
@@ -824,7 +835,7 @@ footer{padding:44px 0 56px}
           <div class="tj-d">Jan 2025 — May 2026</div>
           <ul>
             <li>End-to-end speech pipeline: speech recognition (Deepgram ASR) → machine translation → speech synthesis (ElevenLabs TTS), so audio in one language comes out as audio in another, across 12 languages, at about 500–600 ms speech-to-speech on live calls. In production on customers' platforms.</li>
-            <li>Images and video: added image and video translation to the same pipeline, used by 50+ customers.</li>
+            <li>Images and video: added image and video translation to the same pipeline, used by 50+ users on the live platform.</li>
             <li>AWS: served as FastAPI REST services on EC2, with audio, images and outputs stored in S3.</li>
           </ul>
         </div>
